@@ -235,6 +235,22 @@ variants:
         id: I7i8Q44IQmamWf2RaguufA
         values:
           layer_height: 0.40
+  # C1 INDX 0.25HF
+    - condition: tool.nozzle_diameter == 0.25
+      id: T/izLZlRt5EH6mmYebxssA
+      variants:
+      - name: 0.07mm
+        id: eG/8Z94YOzMEpq5W6W6Wgw
+        values:
+          layer_height: 0.07
+      - name: 0.10mm
+        id: be/GD+DU7jaw1yCPWnhGRA
+        values:
+          layer_height: 0.1
+      - name: 0.15mm
+        id: l73fOQAhC6SE0AQcIyP3GA
+        values:
+          layer_height: 0.15
 # C1 INDX non-HF
   - condition: not tool.nozzle_high_flow
     id: Lknut/TCQ9++3kni68CrSQ
@@ -327,6 +343,10 @@ variants:
         id: ISIzkMZVR4eJn1LUePc1Lw
         values:
           layer_height: 0.30
+      - name: 0.40mm
+        id: 7DPJwrJem31+2FyTutaWEg
+        values:
+          layer_height: 0.40
   # C1 INDX 0.8
     - condition: tool.nozzle_diameter == 0.8
       id: phTs09wWQYmkEc4jmCsvlQ

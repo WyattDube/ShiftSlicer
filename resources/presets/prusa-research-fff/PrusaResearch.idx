@@ -1,4 +1,7 @@
 min_slic3r_version = 3.0.0-alpha14
+1.0.25 Added Polymaker Fiberon PA6-GF25 (INDX).
+1.0.24 Enabled 0.25, 0.6 and 0.8 nozzles (standard and high-flow) for INDX.
+1.0.23 Enabled 0.4 and 0.5 high-flow nozzles for INDX.
 1.0.22 Introduced deprecated IDs
 max_slic3r_version = 3.0.0-alpha13
 min_slic3r_version = 3.0.0-alpha13

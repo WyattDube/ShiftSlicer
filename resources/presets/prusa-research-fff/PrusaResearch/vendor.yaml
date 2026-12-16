@@ -1,7 +1,7 @@
 kind: vendor
 id: PrusaResearch
 name: Prusa Research FFF
-version: 1.0.22
+version: 1.0.25
 features:
   printer:
     supports_high_flow_nozzle:
@@ -266,17 +266,17 @@ features:
   input_shaper:
     default: true
   supports_non_high_flow_nozzle:
-    default: false
+    default: true
   supports_025_nozzle:
-    default: false
+    default: true
   supports_03_nozzle:
     default: false
   supports_05_nozzle:
-    default: false
+    default: true
   supports_06_nozzle:
-    default: false
+    default: true
   supports_08_nozzle:
-    default: false
+    default: true
   multi_extruder:
     default: true
 visual:

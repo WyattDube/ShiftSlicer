@@ -1,0 +1,123 @@
+kind: filament
+inherits:
+- '*PA*'
+name: Polymaker Fiberon PA6-GF25
+# Core One INDX only (all nozzle sizes, standard and high-flow).
+# Glass-fiber filled: needs a hardened nozzle. 0.25 is allowed on request but is clog-prone with GF.
+condition: printer.base_model == "COREONE_INDX" and tool.nozzle_diameter >= 0.25
+id: Polymaker Fiberon PA6-GF25
+features:
+  $.type: PA
+  $.tags: [abrasive, contains_glass_fiber]
+  $.properties.min_nozzle_diameter: 0.25
+  $.brand.uuid: 561da2d4-41ed-5186-8226-c404d31569d7
+  $.brand.slug: polymaker
+values:
+  filament_vendor: Polymaker
+  filament_notes: "Polymaker: 280-300C nozzle, 40-50C bed (do not exceed 50C), fan 0%, no heated chamber needed (doors open). Hardened nozzle required. Must be dried before use (keep RH < 20%). Glue stick or Magigoo PA if adhesion is poor. Optional anneal 100C for 16h."
+  filament_abrasive: true
+  filament_type: PA
+  filament_density: 1.2
+  filament_cost: 60
+  filament_spool_weight: 0
+  extrusion_multiplier: 1
+  first_layer_temperature: 290
+  temperature: 290
+  # Manufacturer: bed 40-50C, never above 50C
+  first_layer_bed_temperature: 50
+  bed_temperature: 50
+  # Manufacturer: 0% part cooling. Small amount kept for bridges/steep overhangs only.
+  cooling: true
+  fan_always_on: false
+  min_fan_speed: 0
+  max_fan_speed: 0
+  bridge_fan_speed: 15
+  disable_fan_first_layers: 4
+  fan_below_layer_time: 20
+  slowdown_below_layer_time: 15
+variants:
+## C1 INDX
+- condition: printer.base_model == "COREONE_INDX"
+  id: OSF5+AOgSVi5FMR/aH9Zvw
+  values:
+    # Manufacturer says no heated chamber, doors open
+    chamber_minimal_temperature: 0
+    chamber_temperature: 0
+    pressure_advance: automatic_calibration
+    enable_dynamic_fan_speeds: 1
+    idle_temperature:
+    min_print_speed: 15
+    overhang_fan_speed_0: 15
+    overhang_fan_speed_1: 0
+    overhang_fan_speed_2: 0
+    overhang_fan_speed_3: 0
+    filament_infill_max_speed: 200
+    start_filament_gcode: '; Filament g-code'
+    retract_length: 1
+    travel_max_lift: 1
+    cooling_perimeter_transition_distance: 15
+    filament_multitool_ramming: 1
+    filament_multitool_ramming_flow: 30
+    filament_multitool_ramming_volume: 18
+    filament_minimal_purge_on_wipe_tower: 15
+  variants:
+  # INDX 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: 4S27OOMhRk+hQdLb52S1BA
+    values:
+      filament_max_volumetric_speed: 2
+      pressure_advance_value: 0.08
+      slowdown_below_layer_time: 10
+    variants:
+    - condition: tool.nozzle_high_flow
+      id: JG9UTrDARbeITgHeDC5Irg
+      values:
+        filament_max_volumetric_speed: 3
+  # INDX 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: S8Q7IMQQRNeGKXFXqMIcbQ
+    values:
+      filament_max_volumetric_speed: 7
+      pressure_advance_value: 0.05
+      slowdown_below_layer_time: 15
+    variants:
+    - condition: tool.nozzle_high_flow
+      id: b5WT2mhyRXO3WofJqAZ3Og
+      values:
+        filament_max_volumetric_speed: 10
+  # INDX 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: YAvLcy2QQtCsnl7h+NJPrw
+    values:
+      filament_max_volumetric_speed: 8
+      pressure_advance_value: 0.035
+      slowdown_below_layer_time: 15
+    variants:
+    - condition: tool.nozzle_high_flow
+      id: n181ykb6TGmMUShQOBLLEQ
+      values:
+        filament_max_volumetric_speed: 12
+  # INDX 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    id: VYLj8842R6CwLCR/9p/ruQ
+    values:
+      filament_max_volumetric_speed: 10
+      pressure_advance_value: 0.025
+      slowdown_below_layer_time: 18
+    variants:
+    - condition: tool.nozzle_high_flow
+      id: hIUoiY5iT9yQF89XrsSngQ
+      values:
+        filament_max_volumetric_speed: 15
+  # INDX 0.8
+  - condition: tool.nozzle_diameter == 0.8
+    id: uQlhFkNSQHmjaZbpM8KSlg
+    values:
+      filament_max_volumetric_speed: 14
+      pressure_advance_value: 0.016
+      slowdown_below_layer_time: 20
+    variants:
+    - condition: tool.nozzle_high_flow
+      id: Lz4lz0gKQ4S6X5cgn7gpzg
+      values:
+        filament_max_volumetric_speed: 20
