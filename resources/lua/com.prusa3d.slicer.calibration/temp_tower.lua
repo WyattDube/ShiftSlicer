@@ -1,8 +1,8 @@
 info = {
     id = "temp_tower",
     type = "project.plugin",
-    title = "Temperature Tower",
-    menu = "Calibration/Temperature Tower",
+    title = "DR Temperature Tower",
+    menu = "Calibration/DR Temperature Tower",
     params = {
         {name = "min_temp", label = "Min Temperature", type = "int", default = 190},
         {name = "max_temp", label = "Max Temperature", type = "int", default = 230},

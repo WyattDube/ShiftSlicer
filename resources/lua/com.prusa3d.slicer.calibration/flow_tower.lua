@@ -1,8 +1,8 @@
 info = {
     id = "flow_tower",
     type = "project.plugin",
-    title = "Flow Tower",
-    menu = "Calibration/Flow Tower",
+    title = "DR Flow Tower",
+    menu = "Calibration/DR Flow Tower",
     params = {
         {name = "min_flow_rate", label = "Min Vol. Flow Rate  [mm^3/s]", type = "float", default = 1},
         {name = "max_flow_rate", label = "Max Vol. Flow Rate  [mm^3/s]", type = "float", default = 25},
