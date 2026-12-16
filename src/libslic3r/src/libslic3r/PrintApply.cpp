@@ -486,6 +486,8 @@ PrintRegionConfigView create_mm_painted_region_config(
     Domain::VolumeSettings volume_settings;
     volume_settings.overrides.set("infill_extruder", painted_extruder_id);
     volume_settings.overrides.set("perimeter_extruder", painted_extruder_id);
+    // 0 = print external perimeters with the perimeter extruder, so painted regions stay single-color.
+    volume_settings.overrides.set("external_perimeter_extruder", 0);
     volume_settings.overrides.set("solid_infill_extruder", painted_extruder_id);
 
     PrintRegionConfigView painted_region_cfg = parent_config;

@@ -150,9 +150,31 @@ std::set<unsigned> get_volume_extruder_candidates(
         volume_default_extruder_item ? std::optional{volume_default_extruder_item->get<int>()} :
                                        std::nullopt
     };
-    for (const std::string key : {"perimeter_extruder", "infill_extruder", "solid_infill_extruder"})
+    for (const std::string key :
+         {"perimeter_extruder",
+          "external_perimeter_extruder",
+          "infill_extruder",
+          "solid_infill_extruder"})
     {
         const std::optional<Domain::ConfigItem> macro_extruder{macro_override(macro_overrides, key)};
+        if (key == "external_perimeter_extruder") {
+            // 0 means "same as the perimeter extruder", which is collected separately.
+            // The most specific scope that sets the option decides, even when it sets 0.
+            int external_extruder{0};
+            if (macro_extruder && macro_extruder->get<int>() > 0) {
+                external_extruder = macro_extruder->get<int>();
+            } else if (const auto volume_external{volume_settings.overrides.get(key)}) {
+                external_extruder = volume_external->get<int>();
+            } else if (const auto object_external{object_settings.overrides.get(key)}) {
+                external_extruder = object_external->get<int>();
+            } else {
+                external_extruder = print_settings.items.opt(key).get<int>();
+            }
+            if (external_extruder > 0) {
+                result.insert(static_cast<unsigned>(external_extruder - 1));
+            }
+            continue;
+        }
         if (macro_extruder && macro_extruder->get<int>() > 0) {
             result.insert(static_cast<unsigned>(macro_extruder->get<int>() - 1));
             continue;

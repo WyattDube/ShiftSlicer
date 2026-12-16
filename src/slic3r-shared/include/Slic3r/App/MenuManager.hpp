@@ -61,6 +61,16 @@ public:
 
     void rebuild_submenu(const UniversalMenuItemName& name, const std::function<void()>& modifier);
 
+    /**
+     * @brief Rebuilds several submenus in one step.
+     * Every listed submenu that exists is cleared, then `modifier` registers the new content of all of
+     * them and the listeners are notified once. Names that were never registered are skipped.
+     */
+    void rebuild_submenus(
+        const std::vector<UniversalMenuItemName>& names,
+        const std::function<void()>& modifier
+    );
+
 private:
     void clear_submenu_of(const UniversalMenuItemName& name);
 

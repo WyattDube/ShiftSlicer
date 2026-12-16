@@ -13,6 +13,10 @@ namespace Slic3r::App {
 // Prusa brand orange - used as accent in light mode
 static constexpr ImVec4 k_prusa_orange{0.874f, 0.365f, 0.176f, 1.00f};
 
+// ShiftSlicer teal - accent colour of the dark ("Prusa Pro") theme
+static constexpr ImVec4 k_teal{0.122f, 0.710f, 0.659f, 1.00f};       // #1FB5A8
+static constexpr ImVec4 k_teal_dark{0.071f, 0.357f, 0.345f, 1.00f};  // #125B58
+
 Theme::Theme(Style style)
 {
     set_style(style);
@@ -61,7 +65,7 @@ void Theme::initialize_dark_colors()
         std::make_unique<ImColor>(0.50f, 0.50f, 0.50f, 1.00f) // disabled
     };
     m_colors[Platform::Color::TextLink] = ColorEntry{
-        {0.16f, 0.29f, 0.48f, 1.00f},
+        {0.25f, 0.78f, 0.72f, 1.00f},
         std::make_unique<ImColor>(0.50f, 0.50f, 0.50f, 1.00f) // disabled
     };
     m_colors[Platform::Color::WindowBg]          = auto_entry({27, 27, 27});
@@ -80,7 +84,7 @@ void Theme::initialize_dark_colors()
         std::make_unique<ImColor>(1.00f, 1.00f, 1.00f, 1.00f)
     };
 
-    m_colors[Platform::Color::NavCursor] = ColorEntry{{0.26f, 0.59f, 0.98f, 1.00f}};
+    m_colors[Platform::Color::NavCursor] = ColorEntry{k_teal};
 
     m_colors[Platform::Color::Button] = ColorEntry{
         m_colors[Platform::Color::WindowBgAlternate].color_default,
@@ -90,7 +94,7 @@ void Theme::initialize_dark_colors()
         std::make_unique<ImColor>(
             Theme::color_imgui(Platform::Color::WindowBgAlternate, Platform::ColorGroup::Hovered)
         ),
-        std::make_unique<ImColor>(54, 73, 117),
+        std::make_unique<ImColor>(k_teal_dark),
         std::make_unique<ImColor>(Theme::color_imgui(
             Platform::Color::WindowBgAlternate,
             Platform::ColorGroup::ActiveDisabled
@@ -113,7 +117,7 @@ void Theme::initialize_dark_colors()
         std::make_unique<ImColor>(
             Theme::color_imgui(Platform::Color::WindowBgAlternate, Platform::ColorGroup::Hovered)
         ),
-        std::make_unique<ImColor>(78, 128, 248),
+        std::make_unique<ImColor>(k_teal),
         std::make_unique<ImColor>(
             Imgui::adjust_brightness(Theme::color_imgui(Platform::Color::WindowBgAlternate), 1.9f)
         )
@@ -127,25 +131,25 @@ void Theme::initialize_dark_colors()
         std::make_unique<ImColor>(
             Theme::color_imgui(Platform::Color::WindowBgAlternate, Platform::ColorGroup::Hovered)
         ),
-        std::make_unique<ImColor>(54, 73, 117),
+        std::make_unique<ImColor>(k_teal_dark),
         std::make_unique<ImColor>(Theme::color_imgui(
             Platform::Color::WindowBgAlternate,
             Platform::ColorGroup::ActiveDisabled
         ))
     };
 
-    m_colors[Platform::Color::AccentPrimary] = auto_entry({223, 93, 45});
+    m_colors[Platform::Color::AccentPrimary] = auto_entry({31, 181, 168});
     m_colors[Platform::Color::AccentPrimary].color_disabled =
-        std::make_unique<ImColor>(200, 150, 130);
-    m_colors[Platform::Color::AccentSecondary]  = ColorEntry{{0.32f, 0.48f, 0.84f, 1.0f}};
+        std::make_unique<ImColor>(120, 168, 163);
+    m_colors[Platform::Color::AccentSecondary]  = ColorEntry{{0.15f, 0.58f, 0.64f, 1.0f}};
     m_colors[Platform::Color::AccentTertiary]   = ColorEntry{{175, 119, 255}};
     m_colors[Platform::Color::Error]            = ColorEntry{{0.79f, 0.18f, 0.14f, 1.0f}};
     m_colors[Platform::Color::Success]          = ColorEntry{{0.14f, 0.65f, 0.27f, 1.0f}};
     m_colors[Platform::Color::Warning]          = ColorEntry{{255, 193, 7}};
     m_colors[Platform::Color::ModalWindowDimBg] = ColorEntry{{0.80f, 0.80f, 0.80f, 0.35f}};
 
-    m_colors[Platform::Color::SceneBgTop]         = ColorEntry{{0.35f, 0.35f, 0.35f, 1.0f}};
-    m_colors[Platform::Color::SceneBgBottom]      = ColorEntry{{0.23f, 0.23f, 0.23f, 1.0f}};
+    m_colors[Platform::Color::SceneBgTop]         = ColorEntry{{0.29f, 0.33f, 0.33f, 1.0f}};
+    m_colors[Platform::Color::SceneBgBottom]      = ColorEntry{{0.17f, 0.20f, 0.20f, 1.0f}};
     m_colors[Platform::Color::SceneBgErrorTop]    = ColorEntry{{1.00f, 0.20f, 0.20f, 1.0f}};
     m_colors[Platform::Color::SceneBgErrorBottom] = ColorEntry{{0.60f, 0.20f, 0.20f, 1.0f}};
 }
@@ -275,11 +279,11 @@ void Theme::initialize_imgui_dark_style()
     colors[ImGuiCol_PopupBg]          = ImVec4(0.08f, 0.08f, 0.08f, 0.94f);
     colors[ImGuiCol_Border]           = colors[ImGuiCol_WindowBg];
     colors[ImGuiCol_BorderShadow]     = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-    colors[ImGuiCol_FrameBg]          = ImVec4(0.16f, 0.29f, 0.48f, 0.54f);
-    colors[ImGuiCol_FrameBgHovered]   = ImVec4(0.26f, 0.59f, 0.98f, 0.40f);
-    colors[ImGuiCol_FrameBgActive]    = ImVec4(0.26f, 0.59f, 0.98f, 0.67f);
+    colors[ImGuiCol_FrameBg]          = ImVec4(0.09f, 0.36f, 0.34f, 0.54f);
+    colors[ImGuiCol_FrameBgHovered]   = ImVec4(k_teal.x, k_teal.y, k_teal.z, 0.40f);
+    colors[ImGuiCol_FrameBgActive]    = ImVec4(k_teal.x, k_teal.y, k_teal.z, 0.67f);
     colors[ImGuiCol_TitleBg]          = ImVec4(0.04f, 0.04f, 0.04f, 1.00f);
-    colors[ImGuiCol_TitleBgActive]    = ImVec4(0.16f, 0.29f, 0.48f, 1.00f);
+    colors[ImGuiCol_TitleBgActive]    = ImVec4(0.07f, 0.30f, 0.28f, 1.00f);
     colors[ImGuiCol_TitleBgCollapsed] = ImVec4(0.00f, 0.00f, 0.00f, 0.51f);
     colors[ImGuiCol_MenuBarBg]        = ImVec4(0.14f, 0.14f, 0.14f, 1.00f);
     colors[ImGuiCol_ScrollbarBg]      = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
@@ -288,20 +292,20 @@ void Theme::initialize_imgui_dark_style()
         color_imgui(Platform::Color::Scrollbar, Platform::ColorGroup::Hovered);
     colors[ImGuiCol_ScrollbarGrabActive] =
         color_imgui(Platform::Color::Scrollbar, Platform::ColorGroup::Active);
-    colors[ImGuiCol_CheckMark]        = ImVec4(0.26f, 0.59f, 0.98f, 1.00f);
-    colors[ImGuiCol_SliderGrab]       = ImVec4(0.24f, 0.52f, 0.88f, 1.00f);
-    colors[ImGuiCol_SliderGrabActive] = ImVec4(0.26f, 0.59f, 0.98f, 1.00f);
+    colors[ImGuiCol_CheckMark]        = k_teal;
+    colors[ImGuiCol_SliderGrab]       = ImVec4(0.11f, 0.64f, 0.60f, 1.00f);
+    colors[ImGuiCol_SliderGrabActive] = k_teal;
     colors[ImGuiCol_Button]           = color_imgui(Platform::Color::Transparent);
     colors[ImGuiCol_ButtonHovered] =
         color_imgui(Platform::Color::Button, Platform::ColorGroup::Hovered);
     colors[ImGuiCol_ButtonActive] =
         color_imgui(Platform::Color::Button, Platform::ColorGroup::Active);
-    colors[ImGuiCol_Header]            = ImVec4(0.21f, 0.29f, 0.46f, 0.31f);
+    colors[ImGuiCol_Header]            = ImVec4(0.10f, 0.35f, 0.33f, 0.31f);
     colors[ImGuiCol_HeaderHovered]     = ImVec4(1.00f, 1.00f, 1.00f, 0.10f);
-    colors[ImGuiCol_HeaderActive]      = ImVec4(0.21f, 0.29f, 0.46f, 1.00f);
+    colors[ImGuiCol_HeaderActive]      = ImVec4(0.10f, 0.45f, 0.42f, 1.00f);
     colors[ImGuiCol_Separator]         = colors[ImGuiCol_Border];
-    colors[ImGuiCol_SeparatorHovered]  = ImVec4(0.10f, 0.40f, 0.75f, 0.78f);
-    colors[ImGuiCol_SeparatorActive]   = ImVec4(0.10f, 0.40f, 0.75f, 1.00f);
+    colors[ImGuiCol_SeparatorHovered]  = ImVec4(0.08f, 0.55f, 0.51f, 0.78f);
+    colors[ImGuiCol_SeparatorActive]   = ImVec4(0.08f, 0.55f, 0.51f, 1.00f);
     colors[ImGuiCol_ResizeGrip] = color_imgui(Platform::Color::ResizeGrip);
     colors[ImGuiCol_ResizeGripHovered] =
         color_imgui(Platform::Color::ResizeGrip, Platform::ColorGroup::Hovered);
@@ -328,7 +332,7 @@ void Theme::initialize_imgui_dark_style()
     colors[ImGuiCol_TableRowBg]            = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
     colors[ImGuiCol_TableRowBgAlt]         = ImVec4(1.00f, 1.00f, 1.00f, 0.06f);
     colors[ImGuiCol_TextLink]              = color_imgui(Platform::Color::TextLink);
-    colors[ImGuiCol_TextSelectedBg]        = ImVec4(0.26f, 0.59f, 0.98f, 0.35f);
+    colors[ImGuiCol_TextSelectedBg]        = ImVec4(k_teal.x, k_teal.y, k_teal.z, 0.35f);
     colors[ImGuiCol_DragDropTarget]        = ImVec4(1.00f, 1.00f, 0.00f, 0.90f);
     colors[ImGuiCol_NavCursor]             = color_imgui(Platform::Color::NavCursor);
     colors[ImGuiCol_NavWindowingHighlight] = ImVec4(1.00f, 1.00f, 1.00f, 0.70f);

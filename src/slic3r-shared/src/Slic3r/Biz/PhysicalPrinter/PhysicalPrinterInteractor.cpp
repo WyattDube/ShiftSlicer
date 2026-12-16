@@ -113,6 +113,7 @@ void PhysicalPrinterInteractor::restore_last_used_selection()
     }
     m_selected_uuid      = m_last_used_uuid;
     m_explicit_selection = true;
+    m_restore_hw_config_pending = true;
 }
 
 void PhysicalPrinterInteractor::set_last_used(const std::string& uuid)
@@ -259,6 +260,8 @@ bool PhysicalPrinterInteractor::select_uuid_internal(const std::string& uuid)
         return false;
     }
     m_explicit_selection = true;
+    // Remember the pick, so the next start of the app opens with this printer.
+    set_last_used(uuid);
 
     this->invoke_listeners<IPhysicalPrinterChangedListener>(
         [](auto* listener) { listener->on_physical_printer_picked(); }
@@ -661,6 +664,22 @@ void PhysicalPrinterInteractor::on_selected_config_container_changed(
     m_current_container_id = container_id;
     if (m_runtime_printers_project_id != project_id) {
         sync_runtime_printers(project_id);
+    }
+
+    if (m_restore_hw_config_pending) {
+        // First config container after the start: open with the printer picked last time
+        // (its own nozzles and tools) instead of the default printer profile.
+        m_restore_hw_config_pending = false;
+        const std::string uuid = m_last_used_uuid;
+        m_dispatcher.dispatch_on_main_thread([this, uuid]() {
+            if (const std::optional<size_t> index = find_index(uuid);
+                index && can_be_selected_at(*index) && select_uuid(uuid))
+            {
+                return;
+            }
+            select_default();
+        });
+        return;
     }
     select_default();
 }

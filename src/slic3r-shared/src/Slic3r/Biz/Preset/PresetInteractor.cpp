@@ -895,8 +895,12 @@ PresetInteractorConfigContainerContext& PresetInteractor::initialize_config_cont
 
 void PresetInteractor::initialize_config_container_with_default(Domain::ConfigContainer& cc)
 {
-    const static std::string selected_printer_name =
-        "Prusa CORE One"; //"SL1S SPEED";//"Prusa MK4S";
+    // The printer selected when the app opens (and for every new project):
+    // Prusa CORE One INDX 8T. It is matched by the stable id of its hardware configuration
+    // (see "c1indx-8t" in PrusaResearch/vendor.yaml) because the displayed name is generated.
+    const static std::string default_hw_config_id = "c1indx-8t";
+    // Used only when the preferred configuration is not available in the loaded presets.
+    const static std::string fallback_printer_name = "Prusa CORE One";
     const auto& preset_bundle     = m_workbench.preset_bundle();
 
     std::vector<PresetItem> items;
@@ -915,14 +919,30 @@ void PresetInteractor::initialize_config_container_with_default(Domain::ConfigCo
 
     ASSERT(items.size() > 0);
 
-    auto filter_pred = [](const PresetItem& p)
+    // Picks the first system preset (by name) matching the predicate, if there is any.
+    auto find_system_preset = [&items](auto pred) -> std::optional<PresetItem>
     {
-        return p.hw_printer_config_name.starts_with(selected_printer_name)
-            && p.origin == Domain::Preset::PresetOrigin::System;
+        auto filtered_range = items | std::views::filter(
+            [&pred](const PresetItem& p)
+            { return p.origin == Domain::Preset::PresetOrigin::System && pred(p); }
+        );
+        auto it = std::ranges::min_element(filtered_range, {}, sort_key);
+        if (it == std::ranges::end(filtered_range)) {
+            return std::nullopt;
+        }
+        return *it;
     };
-    auto filtered_range = items | std::views::filter(filter_pred);
-    auto it = std::ranges::min_element(filtered_range, {}, sort_key);
-    const PresetItem p  = it == std::ranges::end(filtered_range) ? items.front() : *it;
+
+    std::optional<PresetItem> selected = find_system_preset(
+        [](const PresetItem& p) { return p.hw_printer_config_id == default_hw_config_id; }
+    );
+    if (!selected.has_value()) {
+        selected = find_system_preset(
+            [](const PresetItem& p)
+            { return p.hw_printer_config_name.starts_with(fallback_printer_name); }
+        );
+    }
+    const PresetItem p = selected.has_value() ? *selected : items.front();
 
     InvokeLaterBag bag;
     fill_config_container_with_selected_preset(cc, p.hw_printer_config_id, p.id, false, bag);

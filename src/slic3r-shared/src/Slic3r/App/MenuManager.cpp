@@ -162,4 +162,19 @@ void MenuManager::rebuild_submenu(
     invoke_listeners<IMenuUpdatedListener>([](auto* l) { l->on_menu_updated(); });
 }
 
+void MenuManager::rebuild_submenus(
+    const std::vector<UniversalMenuItemName>& names,
+    const std::function<void()>& modifier
+)
+{
+    for (const UniversalMenuItemName& name : names) {
+        // A submenu that has never been registered has nothing to clear.
+        if (m_menus_by_id.contains(name)) {
+            clear_submenu_of(name);
+        }
+    }
+    modifier();
+    invoke_listeners<IMenuUpdatedListener>([](auto* l) { l->on_menu_updated(); });
+}
+
 } // namespace Slic3r::App

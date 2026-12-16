@@ -23,7 +23,12 @@ namespace Slic3r {
 unsigned int PrintRegion::extruder(FlowRole role) const
 {
     size_t extruder = 0;
-    if (role == frPerimeter || role == frExternalPerimeter)
+    if (role == frExternalPerimeter) {
+        // 0 means "use the perimeter extruder".
+        extruder = m_config.get<int>("external_perimeter_extruder");
+        if (extruder == 0)
+            extruder = m_config.get<int>("perimeter_extruder");
+    } else if (role == frPerimeter)
         extruder = m_config.get<int>("perimeter_extruder");
     else if (role == frInfill)
         extruder = m_config.get<int>("infill_extruder");
@@ -94,12 +99,19 @@ double PrintRegion::nozzle_dmr_avg(const PrintConfigView& print_config) const
         );
     };
 
-    const std::vector<unsigned int> physical_extruders{expand_virtual_extruders_1based(
-        {static_cast<unsigned int>(m_config.get<int>("perimeter_extruder")),
-         static_cast<unsigned int>(m_config.get<int>("infill_extruder")),
-         static_cast<unsigned int>(m_config.get<int>("solid_infill_extruder"))},
-        m_config.virtual_extruders()
-    )};
+    std::vector<unsigned int> role_extruders{
+        static_cast<unsigned int>(m_config.get<int>("perimeter_extruder")),
+        static_cast<unsigned int>(m_config.get<int>("infill_extruder")),
+        static_cast<unsigned int>(m_config.get<int>("solid_infill_extruder"))
+    };
+    if (const int external_extruder{m_config.get<int>("external_perimeter_extruder")};
+        external_extruder > 0)
+    {
+        role_extruders.push_back(static_cast<unsigned int>(external_extruder));
+    }
+    const std::vector<unsigned int> physical_extruders{
+        expand_virtual_extruders_1based(role_extruders, m_config.virtual_extruders())
+    };
 
     if (physical_extruders.empty()) {
         return nozzle_diameter(1);
@@ -163,11 +175,19 @@ void PrintRegion::collect_object_printing_extruders(
         }
     };
 
+    const auto perimeters_enabled{[&](std::size_t slot) {
+        return config.get<std::vector<int>>("perimeters").at(slot) > 0 || has_brim;
+    }};
+
     const int perimeter_extruder{config.get<int>("perimeter_extruder")};
     ASSERT(perimeter_extruder > 0);
-    emplace_extruder(perimeter_extruder, [&](std::size_t slot) {
-        return config.get<std::vector<int>>("perimeters").at(slot) > 0 || has_brim;
-    });
+    emplace_extruder(perimeter_extruder, perimeters_enabled);
+
+    // 0 means the external perimeters are printed with the perimeter extruder.
+    const int external_perimeter_extruder{config.get<int>("external_perimeter_extruder")};
+    if (external_perimeter_extruder > 0) {
+        emplace_extruder(external_perimeter_extruder, perimeters_enabled);
+    }
 
     const int infill_extruder{config.get<int>("infill_extruder")};
     ASSERT(infill_extruder > 0);
@@ -198,6 +218,7 @@ void PrintRegion::collect_object_printing_extruders(const Print &print, std::vec
             || Biz::Algorithms::VirtualExtruder::is_virtual_extruder(static_cast<unsigned int>(id), print.virtual_extruders());
     };
     ASSERT(valid_extruder(this->config().get<int>("perimeter_extruder")));
+    ASSERT(valid_extruder(this->config().get<int>("external_perimeter_extruder")));
     ASSERT(valid_extruder(this->config().get<int>("infill_extruder")));
     ASSERT(valid_extruder(this->config().get<int>("solid_infill_extruder")));
     collect_object_printing_extruders(this->config(), print.has_brim(), object_extruders, print.virtual_extruders());

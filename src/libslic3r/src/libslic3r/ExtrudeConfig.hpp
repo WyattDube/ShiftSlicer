@@ -64,6 +64,10 @@ struct ExtrudeConfig
     std::vector<double> machine_max_jerk_z{};
 
     std::vector<Domain::Percentage> fill_density{};
+    // Per-object flow scale on top of the filament extrusion multiplier.
+    std::vector<double> print_flow_ratio{};
+    // Per-object pressure advance, -1 = use the filament value.
+    double object_pressure_advance{-1.};
 
     double z_offset{};
     double travel_speed{};

@@ -3252,6 +3252,39 @@ std::string GCodeGenerator::extrude_skirt(
     return gcode;
 }
 
+std::string GCodeGenerator::apply_region_pressure_advance(const PrintRegion &region)
+{
+    if (m_writer.extruder() == nullptr) {
+        return {};
+    }
+    const unsigned extruder_id{m_writer.extruder()->id()};
+    const auto &print_config{this->m_print->config()};
+
+    std::optional<double> target;
+    if (const double override_pa{region.config().get<double>("object_pressure_advance")};
+        override_pa >= 0.)
+    {
+        target = override_pa;
+    } else if (
+        print_config.get<std::vector<PressureAdvance>>("pressure_advance").at(extruder_id)
+        != PressureAdvance::Disabled
+    ) {
+        target = print_config.get<std::vector<double>>("pressure_advance_value").at(extruder_id);
+    }
+
+    // No override and the filament does not emit pressure advance: leave the printer alone.
+    if (!target.has_value()) {
+        return {};
+    }
+    if (m_current_pressure_advance.has_value()
+        && std::abs(*m_current_pressure_advance - *target) < EPSILON)
+    {
+        return {};
+    }
+    m_current_pressure_advance = target;
+    return m_writer.set_pressure_advance(*target, print_config.hw_config().vendor_id);
+}
+
 std::string GCodeGenerator::extrude_infill_ranges(
     const std::vector<InfillRange> &infill_ranges,
     const std::string &comment
@@ -3259,6 +3292,7 @@ std::string GCodeGenerator::extrude_infill_ranges(
     std::string gcode{};
     for (const InfillRange &infill_range : infill_ranges) {
         if (!infill_range.items.empty()) {
+            gcode += this->apply_region_pressure_advance(*infill_range.region);
             const Biz::Slicing::ExtrudeConfig config{infill_range.region->config()};
             for (const GCode::SmoothPath &path : infill_range.items) {
                 gcode += this->extrude_smooth_path(path, false, comment, -1.0, config);
@@ -3274,6 +3308,9 @@ std::string GCodeGenerator::extrude_perimeters(
     const InstanceToPrint &print_instance
 ) {
     std::string gcode{};
+    if (!perimeters.empty()) {
+        gcode += this->apply_region_pressure_advance(region);
+    }
 
     const Biz::Slicing::ExtrudeConfig config{region.config()};
 
@@ -3572,6 +3609,8 @@ std::string GCodeGenerator::_extrude(
 
     // calculate extrusion length per distance unit
     double e_per_mm = m_writer.extruder()->e_per_mm3() * path_attr.mm3_per_mm;
+    if (extruder_id < config.print_flow_ratio.size())
+        e_per_mm *= config.print_flow_ratio[extruder_id];
     if (m_writer.extrusion_axis().empty())
         // gcfNoExtrusion
         e_per_mm = 0;
@@ -4115,11 +4154,14 @@ std::string GCodeGenerator::set_extruder(
 
         const PressureAdvance pressure_advance =
             config.get<std::vector<PressureAdvance>>("pressure_advance").at(extruder_id);
+        m_current_pressure_advance.reset();
         if (pressure_advance != PressureAdvance::Disabled) {
+            const double pa_value{config.get<std::vector<double>>("pressure_advance_value").at(extruder_id)};
             gcode += m_writer.set_pressure_advance(
-                config.get<std::vector<double>>("pressure_advance_value").at(extruder_id),
+                pa_value,
                 this->m_print->config().hw_config().vendor_id
             );
+            m_current_pressure_advance = pa_value;
 
             if (pressure_advance == PressureAdvance::AutomaticCalibration) {
                 gcode += m_writer.emit_automatic_pressure_advance_calibration();
@@ -4233,11 +4275,14 @@ std::string GCodeGenerator::set_extruder(
 
     const PressureAdvance pressure_advance =
         config.get<std::vector<PressureAdvance>>("pressure_advance").at(extruder_id);
+    m_current_pressure_advance.reset();
     if (pressure_advance != PressureAdvance::Disabled) {
+        const double pa_value{config.get<std::vector<double>>("pressure_advance_value").at(extruder_id)};
         gcode += m_writer.set_pressure_advance(
-            config.get<std::vector<double>>("pressure_advance_value").at(extruder_id),
+            pa_value,
             this->m_print->config().hw_config().vendor_id
         );
+        m_current_pressure_advance = pa_value;
 
         if (pressure_advance == PressureAdvance::AutomaticCalibration) {
             gcode += m_writer.emit_automatic_pressure_advance_calibration();

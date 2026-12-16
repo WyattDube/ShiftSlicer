@@ -89,6 +89,11 @@ struct SurfaceFillParams
 	// For the output
 	ExtrusionRole	extrusion_role{ ExtrusionRole::None };
 
+	// Per-object flow ratio and pressure advance: regions that differ in them must not share fills,
+	// otherwise the G-code export would use the values of only one of them.
+	double 			flow_ratio = 1.;
+	double 			pressure_advance = -1.;
+
 	// Various print settings?
 
 	// Index of this entry in a linear vector.
@@ -116,6 +121,8 @@ struct SurfaceFillParams
 		RETURN_COMPARE_NON_EQUAL(flow.height());
 		RETURN_COMPARE_NON_EQUAL(flow.nozzle_diameter());
 		RETURN_COMPARE_NON_EQUAL_TYPED(unsigned, bridge);
+		RETURN_COMPARE_NON_EQUAL(flow_ratio);
+		RETURN_COMPARE_NON_EQUAL(pressure_advance);
 		return this->extrusion_role.lower(rhs.extrusion_role);
 	}
 
@@ -132,6 +139,8 @@ struct SurfaceFillParams
 				this->anchor_length  	== rhs.anchor_length    &&
 				this->anchor_length_max == rhs.anchor_length_max &&
 				this->flow 				== rhs.flow 			&&
+				this->flow_ratio 		== rhs.flow_ratio 		&&
+				this->pressure_advance 	== rhs.pressure_advance &&
 				this->extrusion_role	== rhs.extrusion_role;
 	}
 };
@@ -173,6 +182,8 @@ std::vector<SurfaceFill> group_fills(const Layer &layer)
 		        params.extruder 	 = layerm.region().extruder(extrusion_role);
 		        params.pattern 		 = layerm.region().extruder_config_value<Domain::InfillPattern>("fill_pattern", extrusion_role);
 		        params.density       = float(region.extruder_config_value<Domain::Percentage>("fill_density", FlowRole::frInfill).value);
+		        params.flow_ratio    = region.extruder_config_value<double>("print_flow_ratio", extrusion_role);
+		        params.pressure_advance = region_config.get<double>("object_pressure_advance");
 
 		        if (surface.is_solid()) {
 		            params.density = 100.f;

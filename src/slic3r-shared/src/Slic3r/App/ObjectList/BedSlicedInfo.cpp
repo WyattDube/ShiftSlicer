@@ -314,8 +314,8 @@ BedSlicedInfo::BedSlicedInfo(Biz::ProjectInteractor& project_interactor) :
     m_toolchanges_row =
         add_text_row("BedEstimatesToolChanges", _u8L("Tool changes"), &m_toolchanges, false);
 
-    // Hidden for now.
     m_material_cost_row = add_text_row("BedEstimatesCost", _u8L("Cost"), &m_material_cost, false);
+    m_material_cost_row->set_visible(true);
 }
 
 void BedSlicedInfo::set_used_material(
@@ -460,7 +460,9 @@ void BedSlicedInfo::update_fdm(
     m_toolchanges->set_text(std::to_string(print_statistics.total_toolchanges));
     m_toolchanges_row->set_visible(detail_view && print_statistics.total_toolchanges > 0);
 
-    m_material_cost->set_text(format("%1%", print_statistics.total_filament_cost));
+    // Calculated from the filament cost (per kg) of the profiles assigned to the used tools.
+    m_material_cost->set_text(format("%1$.2f", print_statistics.total_filament_cost));
+    m_material_cost_row->set_visible(true);
 }
 
 void BedSlicedInfo::update_sla(const Domain::SLA::PrintStatistics& print_statistics)
@@ -491,7 +493,8 @@ void BedSlicedInfo::update_sla(const Domain::SLA::PrintStatistics& print_statist
     m_estimated_stealth_time_row->set_visible(false);
     m_toolchanges_row->set_visible(false);
 
-    m_material_cost->set_text(format("%1%", print_statistics.total_cost));
+    m_material_cost->set_text(format("%1$.2f", print_statistics.total_cost));
+    m_material_cost_row->set_visible(true);
 
     const std::vector<double>& layers_times{print_statistics.layers_times_running_total};
     if (!layers_times.empty()) {

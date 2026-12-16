@@ -303,6 +303,12 @@ private:
         const std::string &commment
     );
 
+    // Emits the pressure advance of the region (object_pressure_advance, or the filament value
+    // when the region has no override) if it differs from the last emitted one.
+    std::string apply_region_pressure_advance(const PrintRegion &region);
+    // Pressure advance last sent to the printer, nullopt when unknown.
+    std::optional<double> m_current_pressure_advance;
+
     void initialize_instance(
         const InstanceToPrint &print_instance,
         const ObjectLayerToPrint &layer_to_print,

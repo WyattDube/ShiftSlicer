@@ -247,6 +247,9 @@ private:
     std::string m_selected_uuid;
     bool m_explicit_selection{false};
     std::string m_last_used_uuid;
+    // Set at startup when a last used printer was found: its hw config is applied to the
+    // first config container, so the app opens with the printer the user picked last.
+    bool m_restore_hw_config_pending{false};
 
     std::function<void(PrintHostTestResult)> m_connection_test_callback;
     std::string m_connection_test_job_name;

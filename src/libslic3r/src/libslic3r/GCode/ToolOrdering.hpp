@@ -91,6 +91,10 @@ public:
 
     // Return a zero based extruder from the region, or extruder_override if overriden.
     unsigned int perimeter_extruder(const PrintRegion &region) const;
+    // Zero based extruder of the external perimeters. Falls back to the perimeter extruder if not configured.
+    unsigned int external_perimeter_extruder(const PrintRegion &region) const;
+    // Zero based extruder for a single entity of a perimeter collection (external and inner perimeters may differ).
+    unsigned int perimeter_entity_extruder(const ExtrusionEntity &entity, const PrintRegion &region) const;
     unsigned int infill_extruder(const PrintRegion &region) const;
     unsigned int solid_infill_extruder(const PrintRegion &region) const;
 	// Returns a zero based extruder this eec should be printed with, according to PrintRegion config or extruder_override if overriden.

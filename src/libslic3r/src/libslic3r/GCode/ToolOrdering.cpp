@@ -53,6 +53,21 @@ unsigned int LayerTools::perimeter_extruder(const PrintRegion &region) const
 	return ((this->extruder_override == 0) ? region.config().get<int>("perimeter_extruder") : this->extruder_override) - 1;
 }
 
+unsigned int LayerTools::external_perimeter_extruder(const PrintRegion &region) const
+{
+	const int external = region.config().get<int>("external_perimeter_extruder");
+	if (this->extruder_override != 0 || external <= 0)
+		return this->perimeter_extruder(region);
+	return external - 1;
+}
+
+unsigned int LayerTools::perimeter_entity_extruder(const ExtrusionEntity &entity, const PrintRegion &region) const
+{
+	return entity.role().is_external_perimeter() ?
+		this->external_perimeter_extruder(region) :
+		this->perimeter_extruder(region);
+}
+
 unsigned int LayerTools::infill_extruder(const PrintRegion &region) const
 {
 	assert(region.config().get<int>("infill_extruder") > 0);
@@ -295,6 +310,12 @@ void ToolOrdering::collect_extruders(
 
                 if (something_nonoverriddable)
                		layer_tools.extruders.emplace_back(extruder_override == 0 ? region.config().get<int>("perimeter_extruder") : extruder_override);
+
+                // External perimeters may be printed with their own extruder.
+                if (something_nonoverriddable && extruder_override == 0) {
+                    if (const int external_extruder = region.config().get<int>("external_perimeter_extruder"); external_extruder > 0)
+                        layer_tools.extruders.emplace_back(external_extruder);
+                }
 
                 layer_tools.has_object = true;
             }

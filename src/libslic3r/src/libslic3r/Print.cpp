@@ -265,19 +265,26 @@ static std::optional<Biz::Slicing::Error> check_extruders(
         }
     }
 
-    for (const char* key : {"perimeter_extruder", "infill_extruder", "solid_infill_extruder"}) {
-        if (!accepts_extruder(config.print.items.opt(key), 1)) {
+    for (const char* key :
+         {"perimeter_extruder",
+          "external_perimeter_extruder",
+          "infill_extruder",
+          "solid_infill_extruder"})
+    {
+        // 0 means "same as the perimeter extruder" for the external perimeter extruder.
+        const int min_extruder{std::string_view{key} == "external_perimeter_extruder" ? 0 : 1};
+        if (!accepts_extruder(config.print.items.opt(key), min_extruder)) {
             result.push_back(key);
         }
 
         for (const Domain::ModelObject* object : model.objects) {
             const auto object_extruder{object->object_settings.overrides.get(key)};
-            if (object_extruder && !accepts_extruder(*object_extruder, 1)) {
+            if (object_extruder && !accepts_extruder(*object_extruder, min_extruder)) {
                 result.push_back(key);
             }
             for (const Domain::ModelVolume* volume : object->volumes) {
                 const auto volume_extruder{volume->volume_settings.overrides.get(key)};
-                if (volume_extruder && !accepts_extruder(*volume_extruder, 1)) {
+                if (volume_extruder && !accepts_extruder(*volume_extruder, min_extruder)) {
                     result.push_back(key);
                 }
             }
@@ -286,14 +293,14 @@ static std::optional<Biz::Slicing::Error> check_extruders(
                  object->layer_config_ranges | std::views::values)
             {
                 const auto height_range_extruder{height_range_settings.overrides.get(key)};
-                if (height_range_extruder && !accepts_extruder(*height_range_extruder, 1)) {
+                if (height_range_extruder && !accepts_extruder(*height_range_extruder, min_extruder)) {
                     result.push_back(key);
                 }
             }
         }
         for (const Domain::MacroOverridesLayerFDM& macro : config.macro_overrides | std::views::values) {
             const auto macro_extruder{macro.overrides.overrides.get(key)};
-            if (macro_extruder && !accepts_extruder(*macro_extruder, 1)) {
+            if (macro_extruder && !accepts_extruder(*macro_extruder, min_extruder)) {
                 result.push_back(key);
             }
         }

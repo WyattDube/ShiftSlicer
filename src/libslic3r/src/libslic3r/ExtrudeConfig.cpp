@@ -63,6 +63,8 @@ ExtrudeConfig::ExtrudeConfig(const Domain::ConfigView& config) :
     machine_max_acceleration_z{config.get<std::vector<double>>("machine_max_acceleration_z")},
     machine_max_jerk_z{config.get<std::vector<double>>("machine_max_jerk_z")},
     fill_density{config.get<std::vector<Domain::Percentage>>("fill_density")},
+    print_flow_ratio{config.get<std::vector<double>>("print_flow_ratio")},
+    object_pressure_advance{config.get<double>("object_pressure_advance")},
     z_offset{config.get<double>("z_offset")},
     travel_speed{config.get<double>("travel_speed")},
     ironing_speed{config.get<double>("ironing_speed")},

@@ -2314,12 +2314,19 @@ void MenuCommandRegistrar::register_file_menu_commands()
     register_file_menu_export_commands();
 }
 
+namespace {
+// Plugins whose menu path starts with this name are placed in a top-level folder of the main menu
+// (Menu -> Calibration) instead of the Plugins submenu.
+const std::string calibration_menu_name = "Calibration";
+} // namespace
+
 void MenuCommandRegistrar::update_main_menu_plugin_commands(Lua::PluginSystem& plugin_system)
 {
-    m_menu_manager.rebuild_submenu(MenuItemName::Plugins, [this, &plugin_system]()
-    {
-        register_main_menu_plugin_commands(plugin_system);
-    });
+    // Calibration plugins live outside of the Plugins submenu, so both folders have to be rebuilt.
+    m_menu_manager.rebuild_submenus(
+        {MenuItemName::Plugins, calibration_menu_name},
+        [this, &plugin_system]() { register_main_menu_plugin_commands(plugin_system); }
+    );
 }
 
 void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem& plugin_system)
@@ -2345,6 +2352,7 @@ void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem&
         );
 
     // register menu items of plugin entries
+    bool has_plugins_submenu_entries = false;
     for (auto& plugin : plugin_range) {
         std::vector<UniversalMenuItemName> path;
         if (plugin.meta().menu.empty()) {
@@ -2353,6 +2361,13 @@ void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem&
                 MenuItemName::Plugins,
                 plugin.meta().id,
             };
+            has_plugins_submenu_entries = true;
+        } else if (plugin.meta().menu.front() == calibration_menu_name) {
+            // Menu -> Calibration -> ...
+            path = {MenuItemName::MainMenu};
+            for (const auto& menu_item : plugin.meta().menu) {
+                path.emplace_back(menu_item);
+            }
         } else {
             path = {
                 MenuItemName::MainMenu,
@@ -2361,6 +2376,7 @@ void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem&
             for (const auto& menu_item : plugin.meta().menu) {
                 path.emplace_back(menu_item);
             }
+            has_plugins_submenu_entries = true;
         }
         m_menu_manager.register_menu_item(
             path,
@@ -2376,11 +2392,14 @@ void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem&
     }
 
     // register other plugin related menu items
-    if (!entries.empty()) {
+    // Note: these items are registered with the whole path including MainMenu, so the Plugins
+    // submenu is attached to the main menu even if all the plugins are placed elsewhere
+    // (e.g. in the Calibration folder).
+    if (has_plugins_submenu_entries) {
         m_menu_manager.register_menu_separator_item({MenuItemName::Plugins});
     }
     m_menu_manager.register_menu_item(
-        {MenuItemName::Plugins, MenuItemName::PluginMarketplace},
+        {MenuItemName::MainMenu, MenuItemName::Plugins, MenuItemName::PluginMarketplace},
         std::make_unique<UIItemCommand>(
             CommandName::PluginMarketplace,
             [&]
@@ -2404,7 +2423,7 @@ void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem&
     );
     m_menu_manager.register_menu_separator_item({MenuItemName::Plugins});
     m_menu_manager.register_menu_item(
-        {MenuItemName::Plugins, MenuItemName::PluginRescan},
+        {MenuItemName::MainMenu, MenuItemName::Plugins, MenuItemName::PluginRescan},
         std::make_unique<UIItemCommand>(
             CommandName::PluginRescan,
             [&plugin_system]
@@ -2419,7 +2438,7 @@ void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem&
         )
     );
     m_menu_manager.register_menu_item(
-        {MenuItemName::Plugins, MenuItemName::PluginInstall},
+        {MenuItemName::MainMenu, MenuItemName::Plugins, MenuItemName::PluginInstall},
         std::make_unique<UIItemCommand>(
             CommandName::PluginInstall,
             [&]
@@ -2429,7 +2448,7 @@ void MenuCommandRegistrar::register_main_menu_plugin_commands(Lua::PluginSystem&
         )
     );
     m_menu_manager.register_menu_item(
-        {MenuItemName::Plugins, MenuItemName::PluginFolder},
+        {MenuItemName::MainMenu, MenuItemName::Plugins, MenuItemName::PluginFolder},
         std::make_unique<UIItemCommand>(
             CommandName::PluginFolder,
             [&]

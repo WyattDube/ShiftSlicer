@@ -223,6 +223,7 @@ const std::map<std::string, std::vector<Step>> invalidated_by{
     {"end_gcode", steps({propagate(psGCodeExport)})},
     {"ensure_vertical_shell_thickness", steps({propagate(posPrepareInfill)})},
     {"external_perimeter_acceleration", steps({propagate(psGCodeExport)})},
+    {"external_perimeter_extruder", steps({propagate(posPerimeters), propagate(posSupportMaterial)})},
     {"external_perimeter_extrusion_width",
      steps({propagate(posPerimeters), propagate(posSupportMaterial)})},
     {"external_perimeter_speed", steps({propagate(psGCodeExport)})},
@@ -459,6 +460,8 @@ const std::map<std::string, std::vector<Step>> invalidated_by{
     {"overhang_speed_3", all_steps()}, // TODO: maybe to harsh
     {"pressure_advance", steps({propagate(psGCodeExport)})},
     {"pressure_advance_value", steps({propagate(psGCodeExport)})},
+    {"object_pressure_advance", steps({propagate(psGCodeExport)})},
+    {"print_flow_ratio", steps({propagate(psGCodeExport)})},
     {"scarf_seam_entire_loop", steps({propagate(psGCodeExport)})},
     {"scarf_seam_length", steps({propagate(psGCodeExport)})},
     {"scarf_seam_max_segment_length", steps({propagate(psGCodeExport)})},

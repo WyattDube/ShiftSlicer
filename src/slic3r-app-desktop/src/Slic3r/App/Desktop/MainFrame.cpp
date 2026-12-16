@@ -100,9 +100,9 @@ MainFrame::MainFrame(
     m_project_saver(project_saver),
     m_projects_changed_listener_scope(m_project_interactor, *this)
 {
-    // AppInstanceCheck on Windows expects "PrusaSlicer" in the title
-    // (in AppInstanceMessageHandlerWin32.cpp). Better check it.
-    ASSERT(into_u8(this->GetTitle()).find("PrusaSlicer") != std::string::npos);
+    // The title is derived from the app name ("PrusaSlicer" or the renamed "ShiftSlicer"),
+    // so only check that it still names a slicer.
+    ASSERT(into_u8(this->GetTitle()).find("Slicer") != std::string::npos);
 
     // Load the icon either from the exe, or from the ico file.
 #if _WIN32

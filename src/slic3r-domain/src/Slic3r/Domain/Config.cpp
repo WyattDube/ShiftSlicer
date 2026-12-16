@@ -1051,13 +1051,18 @@ static void clamp_extruders_to_single_slot(SquashResult& squashed_boxes)
 {
     for (const std::string& key :
          {"perimeter_extruder",
+          "external_perimeter_extruder",
           "infill_extruder",
           "solid_infill_extruder",
           "support_material_extruder",
           "support_material_interface_extruder"})
     {
         ConfigValueAndDef* extruder{find_param(squashed_boxes.squashed_values, key)};
-        if (!extruder || extruder->value == ConfigValue{1}) {
+        // 0 means "same as the perimeter extruder" for the external perimeter extruder.
+        const bool is_same_as_perimeter{
+            key == "external_perimeter_extruder" && extruder && extruder->value == ConfigValue{0}
+        };
+        if (!extruder || extruder->value == ConfigValue{1} || is_same_as_perimeter) {
             continue;
         }
         extruder->value = ConfigValue{1};

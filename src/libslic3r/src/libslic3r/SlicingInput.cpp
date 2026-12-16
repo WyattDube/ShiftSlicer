@@ -47,6 +47,8 @@ tl::expected<FullConfigFDMPtr, std::vector<Error>> prepare_slicing_input(
         {
             result.set(key, 1);
         }
+        // 0 = print external perimeters with the perimeter extruder.
+        result.set("external_perimeter_extruder", 0);
     }
 
     return std::make_shared<const FullConfigFDM>(std::move(result));

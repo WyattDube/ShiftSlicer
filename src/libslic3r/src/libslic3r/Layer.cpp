@@ -687,6 +687,10 @@ inline bool has_compatible_layer_regions(const PrintRegionConfigView &config, co
     if (extruder != other_extruder) {
         return false;
     }
+    if (config.get<int>("external_perimeter_extruder")
+        != other_config.get<int>("external_perimeter_extruder")) {
+        return false;
+    }
 
     const int extruder_id{extruder == 0 ? 0 : extruder - 1};
 
@@ -720,7 +724,12 @@ inline bool has_compatible_layer_regions(const PrintRegionConfigView &config, co
         && config.get<std::vector<Domain::FloatOrPercentage>>("infill_overlap").at(extruder_id)
         == other_config.get<std::vector<Domain::FloatOrPercentage>>("infill_overlap")
                .at(extruder_id)
-        && has_compatible_dynamic_overhang_speed(config, other_config, extruder_id);
+        && has_compatible_dynamic_overhang_speed(config, other_config, extruder_id)
+        // Per-object flow and pressure advance (calibration objects) must keep their own regions.
+        && config.get<std::vector<double>>("print_flow_ratio").at(extruder_id)
+        == other_config.get<std::vector<double>>("print_flow_ratio").at(extruder_id)
+        && config.get<double>("object_pressure_advance")
+        == other_config.get<double>("object_pressure_advance");
 }
 
 // Here the perimeters are created cummulatively for all layer regions sharing the same parameters influencing the perimeters.

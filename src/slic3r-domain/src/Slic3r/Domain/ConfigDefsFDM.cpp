@@ -223,7 +223,7 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->label = L("Bed temperature by extruder");
     def->option_group = ConfigItemDef::OptionGroup::Print_MultiMaterial_ExtruderAssignment;
     def->category = ConfigItemDef::Category::Print_MultiMaterial;
-    def->order = 6;
+    def->order = 7;
     def->gui_type = ConfigItemDef::GUIType::spinbox;
     def->tooltip = L("The extruder which determines bed temperatures. "
                      "Set to 0 to determine temperatures based on the first printing extruder "
@@ -364,6 +364,36 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->min = 0.;
     def->max = 2.;
     def->init_fn = init_with(1.);
+
+    // ShiftSlicer: per-object flow, used by the extrusion multiplier calibration.
+    def = defs.add("print_flow_ratio", typeid(double));
+    def->location = Print;
+    def->overrides_in = Locations{ Tool, Object, Volume, MacroSlotOverrides };
+    def->label = L("Flow ratio");
+    def->option_group = ConfigItemDef::OptionGroup::Print_ExtrusionRetraction_ExtrusionWidth;
+    def->category = ConfigItemDef::Category::Print_ExtrusionRetraction;
+    def->order = 20;
+    def->gui_type = ConfigItemDef::GUIType::textfield;
+    def->tooltip = L("Scales the amount of extruded plastic of this print, object or part, on top of "
+                     "the extrusion multiplier of the filament. 1 means no change.");
+    def->min = 0.;
+    def->max = 2.;
+    def->init_fn = init_with(1.);
+
+    // ShiftSlicer: per-object pressure advance, used by the pressure advance calibration.
+    def = defs.add("object_pressure_advance", typeid(double));
+    def->location = Print;
+    def->overrides_in = Locations{ Object, Volume };
+    def->label = L("Pressure advance override");
+    def->option_group = ConfigItemDef::OptionGroup::Print_ExtrusionRetraction_ExtrusionWidth;
+    def->category = ConfigItemDef::Category::Print_ExtrusionRetraction;
+    def->order = 21;
+    def->gui_type = ConfigItemDef::GUIType::textfield;
+    def->tooltip = L("Pressure advance used while printing this object or part, instead of the value of "
+                     "the filament. The value is sent whenever the printer switches to the object. "
+                     "-1 means use the filament value.");
+    def->min = -1.;
+    def->init_fn = init_with(-1.);
 
     def = defs.add("top_one_perimeter_type", typeid(EnumWrapper));
     def->location = Print;
@@ -2311,7 +2341,7 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->label = L("Infill extruder");
     def->option_group = ConfigItemDef::OptionGroup::Print_MultiMaterial_ExtruderAssignment;
     def->category = ConfigItemDef::Category::Print_MultiMaterial;
-    def->order = 1;
+    def->order = 2;
     def->gui_type = ConfigItemDef::GUIType::spinbox;
     def->tooltip = L("The extruder to use when printing infill.");
     def->min = 1;
@@ -3065,6 +3095,19 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->min = 1;
     def->init_fn = init_with(1);
 
+    def = defs.add("external_perimeter_extruder", typeid(int));
+    def->location = Print;
+    def->overrides_in = Locations{ Object, Volume, MacroOverrides };
+    def->label = L("External perimeter extruder");
+    def->option_group = ConfigItemDef::OptionGroup::Print_MultiMaterial_ExtruderAssignment;
+    def->category = ConfigItemDef::Category::Print_MultiMaterial;
+    def->order = 1;
+    def->gui_type = ConfigItemDef::GUIType::spinbox;
+    def->tooltip = L("The extruder to use when printing external perimeters (the outermost perimeter of each loop). "
+                     "Set to 0 to print external perimeters with the perimeter extruder. First extruder is 1.");
+    def->min = 0;
+    def->init_fn = init_with(0);
+
     def = defs.add("perimeter_extrusion_width", typeid(FloatOrPercentage));
     def->location = Print;
     def->overrides_in = Locations{ Tool, Object, Volume, MacroSlotOverrides };
@@ -3762,7 +3805,7 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->label = L("Solid infill extruder");
     def->option_group = ConfigItemDef::OptionGroup::Print_MultiMaterial_ExtruderAssignment;
     def->category = ConfigItemDef::Category::Print_MultiMaterial;
-    def->order = 2;
+    def->order = 3;
     def->gui_type = ConfigItemDef::GUIType::spinbox;
     def->tooltip = L("The extruder to use when printing solid infill.");
     def->min = 1;
@@ -4141,7 +4184,7 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->label = L("Support material/raft/skirt extruder");
     def->option_group = ConfigItemDef::OptionGroup::Print_MultiMaterial_ExtruderAssignment;
     def->category = ConfigItemDef::Category::Print_MultiMaterial;
-    def->order = 3;
+    def->order = 4;
     def->gui_type = ConfigItemDef::GUIType::spinbox;
     def->tooltip = L("The extruder to use when printing support material, raft and skirt "
                    "(1+, 0 to use the current extruder to minimize tool changes).");
@@ -4213,7 +4256,7 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->label = L("Support material/raft interface extruder");
     def->option_group = ConfigItemDef::OptionGroup::Print_MultiMaterial_ExtruderAssignment;
     def->category = ConfigItemDef::Category::Print_MultiMaterial;
-    def->order = 4;
+    def->order = 5;
     def->gui_type = ConfigItemDef::GUIType::spinbox;
     def->tooltip = L("The extruder to use when printing support material interface "
                    "(1+, 0 to use the current extruder to minimize tool changes). This affects raft too.");
@@ -4984,7 +5027,7 @@ void fdm_config_init_fn(ConfigDefinitions& defs)
     def->label = L("Wipe tower extruder");
     def->option_group = ConfigItemDef::OptionGroup::Print_MultiMaterial_ExtruderAssignment;
     def->category = ConfigItemDef::Category::Print_MultiMaterial;
-    def->order = 5;
+    def->order = 6;
     def->gui_type = ConfigItemDef::GUIType::spinbox;
     def->tooltip = L("The extruder to use when printing perimeter of the wipe tower. "
                      "Set to 0 to use the one that is available (non-soluble would be preferred).");
