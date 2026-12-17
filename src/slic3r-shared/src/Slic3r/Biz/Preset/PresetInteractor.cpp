@@ -26,6 +26,11 @@
 #include "Slic3r/Version.hpp"
 #include "Slic3r/Biz/Preset/IO/PresetLoader.hpp"
 
+#include "Slic3r/Biz/Config/HwConfigJson.hpp"
+
+#include <nlohmann/json.hpp>
+#include <boost/filesystem.hpp>
+#include <boost/nowide/fstream.hpp>
 #include <vector>
 #include <string>
 #include <boost/algorithm/string.hpp>
@@ -1088,6 +1093,7 @@ tl::expected<void, std::string> PresetInteractor::select_external_printer_config
         }
         select_printer_config_internal(hw_config.id, false, bag, material_types);
     }
+    save_last_selection();
     return {};
 }
 
@@ -2630,6 +2636,7 @@ void PresetInteractor::select_printer_config(
 {
     InvokeLaterBag bag;
     select_printer_config_internal(printer_hw_config_id, false, bag, material_types);
+    save_last_selection();
 }
 
 void PresetInteractor::select_printer_preset(
@@ -3374,8 +3381,154 @@ void PresetInteractor::set_macro_overrides(
     invoke_slicing_input_changed();
 }
 
+namespace {
+boost::filesystem::path last_selection_path()
+{
+    return boost::filesystem::path(data_dir()) / "shared_runtime" / "last_selection.json";
+}
+} // namespace
+
+void PresetInteractor::save_last_selection() const
+{
+    if (!m_last_selection_ready) {
+        return;
+    }
+    try {
+        const Domain::Preset::SelectedPreset& sp = selected_printer_preset();
+        if (sp.technology() != Domain::PrinterTechnology::FFF) {
+            return;
+        }
+        const auto ids = [](const auto& presets)
+        {
+            std::vector<std::string> ret;
+            for (const auto& p : presets) {
+                ret.push_back(p.id);
+            }
+            return ret;
+        };
+
+        nlohmann::ordered_json j;
+        j["hw_config"]            = sp.hw_config;
+        j["printer"]              = sp.printer.id;
+        j["print"]                = sp.print.id;
+        j["tools"]                = ids(sp.tools);
+        j["materials"]            = ids(sp.materials);
+        j["material_matdb_uuids"] = sp.material_matdb_uuids;
+
+        const boost::filesystem::path path = last_selection_path();
+        boost::system::error_code ec;
+        boost::filesystem::create_directories(path.parent_path(), ec);
+        boost::nowide::ofstream file(path.string(), std::ios::trunc);
+        file << j.dump(2);
+    } catch (const std::exception& e) {
+        SPDLOG_WARN("Cannot store the last selected presets: {}", e.what());
+    }
+}
+
+void PresetInteractor::restore_last_selection()
+{
+    // Whatever happens below, the selection is stored from now on.
+    const auto finish = [this]
+    {
+        m_last_selection_ready = true;
+        try {
+            save_last_selection();
+        } catch (...) {
+        }
+    };
+
+    try {
+        boost::nowide::ifstream file(last_selection_path().string());
+        if (!file.is_open()) {
+            finish();
+            return;
+        }
+        nlohmann::ordered_json j;
+        file >> j;
+
+        const auto hw_config = Slic3r::Biz::Config::load_hw_config(j.at("hw_config"));
+        if (!hw_config.has_value()) {
+            SPDLOG_WARN("Cannot restore the last selected printer: {}", hw_config.error());
+            finish();
+            return;
+        }
+        if (const auto result = select_external_printer_config(*hw_config); !result.has_value()) {
+            SPDLOG_WARN("Cannot restore the last selected printer: {}", result.error());
+            finish();
+            return;
+        }
+
+        const auto get_string = [&j](const char* key) { return j.value(key, std::string{}); };
+        const auto get_strings = [&j](const char* key)
+        { return j.value(key, std::vector<std::string>{}); };
+
+        // The ids are read from the current selection again after every step, because the
+        // selection of a preset may change the presets which follow it.
+        const Domain::SelectionId project_id = m_selected_project_id;
+        {
+            const auto& sp         = selected_printer_preset();
+            const std::string id   = get_string("printer");
+            const std::string hw   = sp.hw_config.id;
+            if (!id.empty() && id != sp.printer.id
+                && get_printer_preset_unsafe(project_id, hw, id).first != nullptr)
+            {
+                select_printer_preset(hw, id);
+            }
+        }
+        {
+            const auto& sp       = selected_printer_preset();
+            const std::string id = get_string("print");
+            if (!id.empty() && id != sp.print.id
+                && get_print_preset_unsafe(project_id, sp.hw_config.id, sp.printer.id, id).first
+                    != nullptr)
+            {
+                select_print_preset(id);
+            }
+        }
+
+        const std::vector<std::string> tools     = get_strings("tools");
+        const std::vector<std::string> materials = get_strings("materials");
+        const std::vector<std::string> matdb     = get_strings("material_matdb_uuids");
+        for (size_t i = 0; i < tools.size(); ++i) {
+            const auto& sp = selected_printer_preset();
+            if (i >= sp.tools.size() || tools[i].empty() || tools[i] == sp.tools[i].id) {
+                continue;
+            }
+            if (get_tool_print_preset_unsafe(
+                    project_id, sp.hw_config.id, sp.printer.id, sp.print.id, i, tools[i]
+                ).first != nullptr)
+            {
+                select_tool_print_preset(i, tools[i]);
+            }
+        }
+        for (size_t i = 0; i < materials.size(); ++i) {
+            const auto& sp = selected_printer_preset();
+            if (i >= sp.materials.size() || materials[i].empty()) {
+                continue;
+            }
+            if (materials[i] == sp.materials[i].id) {
+                continue;
+            }
+            if (get_material_preset_unsafe(
+                    project_id, sp.hw_config.id, sp.printer.id, sp.print.id, i, materials[i]
+                ).first != nullptr)
+            {
+                std::optional<std::string> uuid;
+                if (i < matdb.size() && !matdb[i].empty()) {
+                    uuid = matdb[i];
+                }
+                select_material_preset(i, materials[i], false, uuid);
+            }
+        }
+    } catch (const std::exception& e) {
+        SPDLOG_WARN("Cannot restore the last selected presets: {}", e.what());
+    }
+    finish();
+}
+
 void PresetInteractor::invoke_slicing_input_changed()
 {
+    save_last_selection();
     const auto& ccc     = selected_config_container_context();
     const auto& project = m_workbench.project(m_selected_project_id);
     for (const auto& instance :

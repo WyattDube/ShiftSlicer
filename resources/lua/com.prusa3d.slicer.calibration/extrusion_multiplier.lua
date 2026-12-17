@@ -1,4 +1,5 @@
-info = {
+-- Hidden from the menu for now: it is only listed while this table is named `info`.
+info_hidden = {
     id = "extrusion_multiplier",
     type = "project.plugin",
     title = "DR Extrusion Multiplier",

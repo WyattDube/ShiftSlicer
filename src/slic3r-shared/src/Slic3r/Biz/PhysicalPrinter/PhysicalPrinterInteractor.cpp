@@ -101,6 +101,10 @@ void PhysicalPrinterInteractor::read_storage()
 
 void PhysicalPrinterInteractor::restore_last_used_selection()
 {
+    // The presets of the last session are restored on the first config container, even when
+    // there is no last used physical printer.
+    m_restore_hw_config_pending = true;
+
     auto& services = Platform::PlatformServices::instance();
     if (!services.has_app_config_provider()) {
         return;
@@ -672,12 +676,17 @@ void PhysicalPrinterInteractor::on_selected_config_container_changed(
         m_restore_hw_config_pending = false;
         const std::string uuid = m_last_used_uuid;
         m_dispatcher.dispatch_on_main_thread([this, uuid]() {
+            bool selected = false;
             if (const std::optional<size_t> index = find_index(uuid);
-                index && can_be_selected_at(*index) && select_uuid(uuid))
+                index && can_be_selected_at(*index))
             {
-                return;
+                selected = select_uuid(uuid);
             }
-            select_default();
+            // The nozzles, filaments and print presets which were selected last time.
+            m_preset_interactor.restore_last_selection();
+            if (!selected) {
+                select_default();
+            }
         });
         return;
     }

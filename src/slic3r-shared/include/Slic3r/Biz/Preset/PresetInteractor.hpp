@@ -163,6 +163,15 @@ public:
     void initialize_config_container_with_default(Domain::ConfigContainer& cc);
     void initialize_config_container_with_selected(Domain::ConfigContainer& cc);
 
+    /**
+     * @brief ShiftSlicer: re-selects the printer config (nozzle of every tool), the printer
+     * preset, the print preset and the tool print and material (filament) presets which were
+     * selected when the app was used the last time (shared_runtime/last_selection.json).
+     * Selections which no longer exist are skipped. Until this is called, the selection is
+     * not stored, so the start-up defaults do not overwrite the stored one.
+     */
+    void restore_last_selection();
+
     const Domain::Preset::HwPrinterConfig& current_printer_config() const;
     const Domain::Preset::EvaluatedPrinterPreset::Preset& current_printer_preset() const;
     const Domain::Preset::SelectedPreset& selected_printer_preset() const;
@@ -1141,6 +1150,9 @@ private:
     );
 
     void invoke_slicing_input_changed();
+    /** Stores the current selection for restore_last_selection(). */
+    void save_last_selection() const;
+    bool m_last_selection_ready{false};
     void invoke_on_preset_value_changed(const Domain::ConfigItem& config_item);
     PresetsSwitchStates::iterator find_unsaved_change(
         PresetDiffOperation operation,

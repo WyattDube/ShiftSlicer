@@ -1,4 +1,5 @@
-info = {
+-- Hidden from the menu for now: it is only listed while this table is named `info`.
+info_hidden = {
     id = "max_flow_rate",
     type = "project.plugin",
     title = "DR Max Flow Rate",
@@ -38,7 +39,7 @@ function execute(opts)
     presets:set("first_layer_height", layer_height)
     presets:set("layer_height", layer_height)
     presets:set("spiral_vase", true)
-    presets:set("brim_type", opts.enable_brim and "outer_only" or "none")
+    presets:set("brim_type", opts.enable_brim and "outer_only" or "no_brim")
     presets:set("brim_width", opts.enable_brim and 5 or 0)
     pcall(function() presets:set("max_volumetric_speed", 0) end)
     api.project:clear_layer_custom_steps(bed)

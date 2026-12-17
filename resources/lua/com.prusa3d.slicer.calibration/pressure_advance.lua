@@ -1,4 +1,5 @@
-info = {
+-- Hidden from the menu for now: it is only listed while this table is named `info`.
+info_hidden = {
     id = "pressure_advance",
     type = "project.plugin",
     title = "DR Pressure Advance Pattern",
