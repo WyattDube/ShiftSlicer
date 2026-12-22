@@ -41,7 +41,6 @@ function execute(opts)
     presets:set("spiral_vase", true)
     presets:set("brim_type", opts.enable_brim and "outer_only" or "no_brim")
     presets:set("brim_width", opts.enable_brim and 5 or 0)
-    pcall(function() presets:set("max_volumetric_speed", 0) end)
     api.project:clear_layer_custom_steps(bed)
 
     -- Limits of the material and the cooling slowdown would hide the real limit of the hotend.
