@@ -3,6 +3,8 @@
 #include <Slic3r/Log.hpp>
 #include <oneapi/tbb/concurrent_vector.h>
 #include <oneapi/tbb/parallel_for.h>
+#include <oneapi/tbb/parallel_pipeline.h>
+#include <oneapi/tbb/task_arena.h>
 #include <oneapi/tbb/blocked_range.h>
 #include <algorithm>
 #include <cmath>
@@ -946,16 +948,13 @@ std::vector<EnitityToCheck> gather_entities_to_check(const Layer* layer) {
 
 LocalSupports compute_local_supports(
     const std::vector<EnitityToCheck>& entities_to_check,
-    const std::optional<Linesf>& previous_layer_boundary,
+    const AABBTreeLines::LinesDistancer<Linef>& prev_layer_boundary_distancer,
     const LD& prev_layer_ext_perim_lines,
     size_t slices_count,
     const Params& params
 ) {
     std::vector<tbb::concurrent_vector<ExtrusionLine>> unstable_lines_per_slice(slices_count);
     std::vector<tbb::concurrent_vector<ExtrusionLine>> ext_perim_lines_per_slice(slices_count);
-
-    AABBTreeLines::LinesDistancer<Linef> prev_layer_boundary_distancer =
-        (previous_layer_boundary ? AABBTreeLines::LinesDistancer<Linef>{*previous_layer_boundary} : AABBTreeLines::LinesDistancer<Linef>{});
 
     if constexpr (debug_files) {
         for (const auto &e_to_check : entities_to_check) {
@@ -988,7 +987,7 @@ LocalSupports compute_local_supports(
                               }
                           });
     }
-    return {unstable_lines_per_slice, ext_perim_lines_per_slice};
+    return {std::move(unstable_lines_per_slice), std::move(ext_perim_lines_per_slice)};
 }
 
 struct SliceMappings
@@ -1005,14 +1004,11 @@ std::optional<PartialObject> to_partial_object(const ObjectPart& part) {
     return {};
 }
 
-SliceMappings update_active_object_parts(const Layer                        *layer,
-                                         const Params                       &params,
-                                         const std::vector<SliceConnection> &precomputed_slice_connections,
-                                         const SliceMappings                &previous_slice_mappings,
-                                         ActiveObjectParts                  &active_object_parts,
-                                         PartialObjects                     &partial_objects)
+// Builds one object part per slice of the layer. Depends on the given layer only.
+std::vector<ObjectPart> make_slice_parts(const Layer *layer, const Params &params)
 {
-    SliceMappings new_slice_mappings;
+    std::vector<ObjectPart> result;
+    result.reserve(layer->lslices_ex.size());
 
     for (size_t slice_idx = 0; slice_idx < layer->lslices_ex.size(); ++slice_idx) {
         const LayerSlice &slice             = layer->lslices_ex.at(slice_idx);
@@ -1024,13 +1020,29 @@ SliceMappings update_active_object_parts(const Layer                        *lay
              std::optional{get_brim(layer->lslices[slice_idx], params.brim_type, params.brim_width)} :
              std::nullopt
         };
-        ObjectPart new_part{
+        result.emplace_back(
             extrusion_collections,
             connected_to_bed,
             layer->print_z,
             layer->height,
             brim
-        };
+        );
+    }
+    return result;
+}
+
+SliceMappings update_active_object_parts(const Layer                        *layer,
+                                         const std::vector<ObjectPart>      &slice_parts,
+                                         const std::vector<SliceConnection> &precomputed_slice_connections,
+                                         const SliceMappings                &previous_slice_mappings,
+                                         ActiveObjectParts                  &active_object_parts,
+                                         PartialObjects                     &partial_objects)
+{
+    SliceMappings new_slice_mappings;
+
+    for (size_t slice_idx = 0; slice_idx < layer->lslices_ex.size(); ++slice_idx) {
+        const LayerSlice &slice             = layer->lslices_ex.at(slice_idx);
+        const ObjectPart &new_part          = slice_parts[slice_idx];
 
         const SliceConnection &connection_to_below = precomputed_slice_connections[slice_idx];
 
@@ -1101,6 +1113,7 @@ SliceMappings update_active_object_parts(const Layer                        *lay
 }
 
 void reckon_global_supports(const tbb::concurrent_vector<ExtrusionLine> &external_perimeter_lines,
+                            const LD                                    &current_slice_lines_distancer,
                             const double                               layer_bottom_z,
                             const Params                                &params,
                             ObjectPart                                  &part,
@@ -1108,7 +1121,6 @@ void reckon_global_supports(const tbb::concurrent_vector<ExtrusionLine> &externa
                             SupportPoints                               &supp_points,
                             SupportGridFilter                           &supports_presence_grid)
 {
-    LD    current_slice_lines_distancer({external_perimeter_lines.begin(), external_perimeter_lines.end()});
     float unchecked_dist = params.min_distance_between_support_points + 1.0f;
 
     for (const ExtrusionLine &line : external_perimeter_lines) {
@@ -1130,6 +1142,21 @@ void reckon_global_supports(const tbb::concurrent_vector<ExtrusionLine> &externa
     }
 }
 
+// Data of a single layer handed from one stage of check_stability() to the next one.
+struct LayerStabilityData
+{
+    size_t                               layer_idx{0};
+    std::vector<ObjectPart>              slice_parts;
+    std::vector<EnitityToCheck>          entities_to_check;
+    AABBTreeLines::LinesDistancer<Linef> prev_layer_boundary;
+    LocalSupports                        local_supports;
+    // One per slice, empty for the layers where global supports are not evaluated.
+    std::vector<LD>                      ext_perim_distancers;
+};
+
+// Number of layers which may be in flight in a layer pipeline. Limits the memory used by layers waiting for a serial stage.
+size_t max_layers_in_flight() { return 2 * size_t(std::max(1, tbb::this_task_arena::max_concurrency())); }
+
 std::tuple<SupportPoints, PartialObjects> check_stability(const PrintObject                 *po,
                                                           const PrecomputedSliceConnections &precomputed_slices_connections,
                                                           const PrintTryCancel              &cancel_func,
@@ -1143,47 +1170,91 @@ std::tuple<SupportPoints, PartialObjects> check_stability(const PrintObject     
 
     SliceMappings slice_mappings;
 
+    // Support points are not generated on the first two layers.
+    const auto evaluates_supports = [](size_t layer_idx) { return layer_idx > 1; };
 
-    for (size_t layer_idx = 0; layer_idx < po->layer_count(); ++layer_idx) {
-        cancel_func();
-        const Layer *layer                 = po->get_layer(layer_idx);
-        float        bottom_z              = layer->bottom_z();
+    size_t     next_layer_idx = 0;
+    const auto layer_source   = tbb::make_filter<void, size_t>(tbb::filter_mode::serial_in_order,
+        [&](tbb::flow_control &fc) -> size_t {
+            if (next_layer_idx >= po->layer_count()) {
+                fc.stop();
+                return 0;
+            }
+            cancel_func();
+            return next_layer_idx++;
+        });
 
-        slice_mappings = update_active_object_parts(layer, params, precomputed_slices_connections[layer_idx], slice_mappings, active_object_parts, partial_objects);
+    // Everything that depends on a single layer and the slices below it.
+    const auto prepare_layer = tbb::make_filter<size_t, LayerStabilityData>(tbb::filter_mode::parallel,
+        [&](size_t layer_idx) {
+            const Layer       *layer = po->get_layer(layer_idx);
+            LayerStabilityData data;
+            data.layer_idx         = layer_idx;
+            data.slice_parts       = make_slice_parts(layer, params);
+            data.entities_to_check = gather_entities_to_check(layer);
+            if (layer->lower_layer != nullptr)
+                data.prev_layer_boundary = AABBTreeLines::LinesDistancer<Linef>{to_unscaled_linesf(layer->lower_layer->lslices)};
+            return data;
+        });
 
-        std::optional<Linesf> prev_layer_boundary = layer->lower_layer != nullptr ?
-                                                        std::optional{to_unscaled_linesf(layer->lower_layer->lslices)} :
-                                                        std::nullopt;
+    // Curling and form quality propagate from layer to layer, thus this stage has to be processed in order.
+    // It does not depend on the object parts.
+    const auto find_local_supports = tbb::make_filter<LayerStabilityData, LayerStabilityData>(tbb::filter_mode::serial_in_order,
+        [&](LayerStabilityData data) {
+            const Layer *layer = po->get_layer(data.layer_idx);
+            data.local_supports = compute_local_supports(data.entities_to_check, data.prev_layer_boundary, prev_layer_ext_perim_lines,
+                                                         layer->lslices_ex.size(), params);
 
-        LocalSupports local_supports{
-            compute_local_supports(gather_entities_to_check(layer), prev_layer_boundary, prev_layer_ext_perim_lines, layer->lslices_ex.size(), params)};
+            std::vector<ExtrusionLine> current_layer_ext_perims_lines{};
+            current_layer_ext_perims_lines.reserve(prev_layer_ext_perim_lines.get_lines().size());
+            for (const tbb::concurrent_vector<ExtrusionLine> &lines : data.local_supports.ext_perim_lines_per_slice)
+                current_layer_ext_perims_lines.insert(current_layer_ext_perims_lines.end(), lines.begin(), lines.end());
+            prev_layer_ext_perim_lines = LD(std::move(current_layer_ext_perims_lines));
+            return data;
+        });
 
-        std::vector<ExtrusionLine> current_layer_ext_perims_lines{};
-        current_layer_ext_perims_lines.reserve(prev_layer_ext_perim_lines.get_lines().size());
-        // All object parts updated, and for each slice we have coresponding weakest connection.
-        // We can now check each slice and its corresponding weakest connection and object part for stability.
-        for (size_t slice_idx = 0; slice_idx < layer->lslices_ex.size(); ++slice_idx) {
-            ObjectPart                &part         = active_object_parts.access(slice_mappings.index_to_object_part_mapping[slice_idx]);
-            SliceConnection           &weakest_conn = slice_mappings.index_to_weakest_connection[slice_idx];
+    const auto build_distancers = tbb::make_filter<LayerStabilityData, LayerStabilityData>(tbb::filter_mode::parallel,
+        [&](LayerStabilityData data) {
+            if (evaluates_supports(data.layer_idx)) {
+                data.ext_perim_distancers.reserve(data.local_supports.ext_perim_lines_per_slice.size());
+                for (const tbb::concurrent_vector<ExtrusionLine> &lines : data.local_supports.ext_perim_lines_per_slice)
+                    data.ext_perim_distancers.emplace_back(std::vector<ExtrusionLine>(lines.begin(), lines.end()));
+            }
+            return data;
+        });
 
-            if (layer_idx > 1) {
-                for (const auto &l : local_supports.unstable_lines_per_slice[slice_idx]) {
+    // Object parts and support points accumulate from layer to layer, thus this stage has to be processed in order.
+    const auto update_parts = tbb::make_filter<LayerStabilityData, void>(tbb::filter_mode::serial_in_order,
+        [&](LayerStabilityData data) {
+            const Layer *layer    = po->get_layer(data.layer_idx);
+            const float  bottom_z = layer->bottom_z();
+
+            slice_mappings = update_active_object_parts(layer, data.slice_parts, precomputed_slices_connections[data.layer_idx],
+                                                        slice_mappings, active_object_parts, partial_objects);
+
+            if (!evaluates_supports(data.layer_idx))
+                return;
+
+            // All object parts updated, and for each slice we have coresponding weakest connection.
+            // We can now check each slice and its corresponding weakest connection and object part for stability.
+            for (size_t slice_idx = 0; slice_idx < layer->lslices_ex.size(); ++slice_idx) {
+                ObjectPart      &part         = active_object_parts.access(slice_mappings.index_to_object_part_mapping[slice_idx]);
+                SliceConnection &weakest_conn = slice_mappings.index_to_weakest_connection[slice_idx];
+
+                for (const auto &l : data.local_supports.unstable_lines_per_slice[slice_idx]) {
                     assert(l.support_point_generated.has_value());
                     SupportPoint support_point{*l.support_point_generated, to_3d(l.b, bottom_z),
                                                params.support_points_interface_radius};
                     reckon_new_support_point(part, weakest_conn, supp_points, supports_presence_grid, support_point);
                 }
-            }
 
-            const tbb::concurrent_vector<ExtrusionLine> &external_perimeter_lines = local_supports.ext_perim_lines_per_slice[slice_idx];
-            if (layer_idx > 1) {
-                reckon_global_supports(external_perimeter_lines, bottom_z, params, part, weakest_conn, supp_points, supports_presence_grid);
-            }
+                reckon_global_supports(data.local_supports.ext_perim_lines_per_slice[slice_idx], data.ext_perim_distancers[slice_idx],
+                                       bottom_z, params, part, weakest_conn, supp_points, supports_presence_grid);
+            } // slice iterations
+        });
 
-            current_layer_ext_perims_lines.insert(current_layer_ext_perims_lines.end(), external_perimeter_lines.begin(), external_perimeter_lines.end());
-        } // slice iterations
-        prev_layer_ext_perim_lines = LD(current_layer_ext_perims_lines);
-    } // layer iterations
+    tbb::parallel_pipeline(max_layers_in_flight(),
+                           layer_source & prepare_layer & find_local_supports & build_distancers & update_parts);
 
     for (const auto& active_obj_pair : slice_mappings.index_to_object_part_mapping) {
         auto object_part = active_object_parts.access(active_obj_pair.second);
@@ -1247,6 +1318,26 @@ std::tuple<SupportPoints, PartialObjects> full_search(const PrintObject *po, con
     return results;
 }
 
+// Calls make_lines(idx) for each idx < count in parallel and joins the results in the order of idx.
+template<typename MakeLines> std::vector<ExtrusionLine> make_lines_in_parallel(size_t count, const MakeLines &make_lines)
+{
+    std::vector<std::vector<ExtrusionLine>> lines_by_idx(count);
+    tbb::parallel_for(tbb::blocked_range<size_t>(0, count), [&](const tbb::blocked_range<size_t> &r) {
+        for (size_t idx = r.begin(); idx < r.end(); ++idx)
+            lines_by_idx[idx] = make_lines(idx);
+    });
+
+    size_t total = 0;
+    for (const std::vector<ExtrusionLine> &lines : lines_by_idx)
+        total += lines.size();
+
+    std::vector<ExtrusionLine> result;
+    result.reserve(total);
+    for (const std::vector<ExtrusionLine> &lines : lines_by_idx)
+        result.insert(result.end(), lines.begin(), lines.end());
+    return result;
+}
+
 void estimate_supports_malformations(SupportLayerPtrs &layers, float flow_width, const Params &params)
 {
 #ifdef DEBUG_FILES
@@ -1258,9 +1349,10 @@ void estimate_supports_malformations(SupportLayerPtrs &layers, float flow_width,
 
     for (SupportLayer *l : layers) {
         l->curled_lines.clear();
-        std::vector<ExtrusionLine> current_layer_lines;
+        const ExtrusionEntityCollection flat_fills = l->support_fills.flatten();
 
-        for (const ExtrusionEntity *extrusion : l->support_fills.flatten().entities) {
+        std::vector<ExtrusionLine> current_layer_lines = make_lines_in_parallel(flat_fills.entities.size(), [&](size_t extrusion_idx) {
+            const ExtrusionEntity *extrusion = flat_fills.entities[extrusion_idx];
             Polyline pl = extrusion->as_polyline();
             Polygon  pol(pl.points);
             Algorithms::Polygon::make_counter_clockwise(pol);
@@ -1269,6 +1361,9 @@ void estimate_supports_malformations(SupportLayerPtrs &layers, float flow_width,
             config.flow_width = flow_width;
             auto annotated_points = ExtrusionProcessor::estimate_points_properties<
                 false>(pol.points, prev_layer_lines, config);
+
+            std::vector<ExtrusionLine> lines_out;
+            lines_out.reserve(annotated_points.size());
 
             for (size_t i = 0; i < annotated_points.size(); ++i) {
                 const ExtrusionProcessor::ExtendedPoint &a = i > 0 ? annotated_points[i - 1] : annotated_points[i];
@@ -1289,9 +1384,10 @@ void estimate_supports_malformations(SupportLayerPtrs &layers, float flow_width,
                 line_out.curled_up_height = estimate_curled_up_height(middle_distance * sign, 0.5 * (a.curvature + b.curvature), l->height,
                                                                       flow_width, bottom_line.curled_up_height, params);
 
-                current_layer_lines.push_back(line_out);
+                lines_out.push_back(line_out);
             }
-        }
+            return lines_out;
+        });
 
         for (const ExtrusionLine &line : current_layer_lines) {
             if (line.curled_up_height > params.curling_tolerance_limit) {
@@ -1312,7 +1408,7 @@ void estimate_supports_malformations(SupportLayerPtrs &layers, float flow_width,
         }
 #endif
 
-        prev_layer_lines = LD{current_layer_lines};
+        prev_layer_lines = LD{std::move(current_layer_lines)};
     }
 
 #ifdef DEBUG_FILES
@@ -1328,34 +1424,76 @@ void estimate_malformations(LayerPtrs &layers, const Params &params)
     FILE *full_file  = boost::nowide::fopen(debug_out_path("object_full.obj").c_str(), "w");
 #endif
 
+    // External perimeter with everything needed to process it once the lines of the previous layer are known.
+    struct ExternalPerimeter
+    {
+        Points points;
+        float  flow_width;
+    };
+
+    struct LayerData
+    {
+        Layer                               *layer{nullptr};
+        AABBTreeLines::LinesDistancer<Linef> prev_layer_boundary;
+        std::vector<ExternalPerimeter>       perimeters;
+    };
+
     LD prev_layer_lines{};
 
-    for (Layer *l : layers) {
-        l->curled_lines.clear();
-        std::vector<Linef> boundary_lines = l->lower_layer != nullptr ? to_unscaled_linesf(l->lower_layer->lslices) : std::vector<Linef>();
-        AABBTreeLines::LinesDistancer<Linef> prev_layer_boundary{std::move(boundary_lines)};
-        std::vector<ExtrusionLine>           current_layer_lines;
+    size_t     next_layer_idx = 0;
+    const auto layer_source   = tbb::make_filter<void, Layer *>(tbb::filter_mode::serial_in_order,
+        [&](tbb::flow_control &fc) -> Layer * {
+            if (next_layer_idx >= layers.size()) {
+                fc.stop();
+                return nullptr;
+            }
+            return layers[next_layer_idx++];
+        });
+
+    const auto prepare_layer = tbb::make_filter<Layer *, LayerData>(tbb::filter_mode::parallel, [](Layer *l) {
+        LayerData data;
+        data.layer               = l;
+        data.prev_layer_boundary = AABBTreeLines::LinesDistancer<Linef>{
+            l->lower_layer != nullptr ? to_unscaled_linesf(l->lower_layer->lslices) : std::vector<Linef>()};
         for (const LayerRegion *layer_region : l->regions()) {
-            for (const ExtrusionEntity *extrusion : layer_region->perimeters().flatten().entities) {
+            const ExtrusionEntityCollection flat_perimeters = layer_region->perimeters().flatten();
+            for (const ExtrusionEntity *extrusion : flat_perimeters.entities) {
                 if (!extrusion->role().is_external_perimeter())
                     continue;
+                ExternalPerimeter perimeter;
+                extrusion->collect_points(perimeter.points);
+                perimeter.flow_width = get_flow_width(layer_region, extrusion->role());
+                data.perimeters.push_back(std::move(perimeter));
+            }
+        }
+        return data;
+    });
 
-                Points extrusion_pts;
-                extrusion->collect_points(extrusion_pts);
-                float flow_width       = get_flow_width(layer_region, extrusion->role());
+    // Curling propagates from layer to layer, thus the layers have to be processed in order.
+    // Within a layer, the lines are independent of each other.
+    const auto estimate_layer = tbb::make_filter<LayerData, void>(tbb::filter_mode::serial_in_order, [&](LayerData data) {
+        Layer *l = data.layer;
+        l->curled_lines.clear();
 
-                ExtrusionProcessor::PropertiesEstimationConfig config{};
-                config.max_line_length = params.bridge_distance;
-                config.add_corners = true;
-                config.flow_width = flow_width;
-                auto annotated_points = ExtrusionProcessor::estimate_points_properties<
-                    false>(extrusion_pts, prev_layer_lines, config);
+        std::vector<ExtrusionLine> current_layer_lines = make_lines_in_parallel(data.perimeters.size(), [&](size_t perimeter_idx) {
+            const ExternalPerimeter &perimeter  = data.perimeters[perimeter_idx];
+            const float              flow_width = perimeter.flow_width;
 
-                for (size_t i = 0; i < annotated_points.size(); ++i) {
+            ExtrusionProcessor::PropertiesEstimationConfig config{};
+            config.max_line_length = params.bridge_distance;
+            config.add_corners = true;
+            config.flow_width = flow_width;
+            const auto annotated_points = ExtrusionProcessor::estimate_points_properties<
+                false>(perimeter.points, prev_layer_lines, config);
+
+            std::vector<ExtrusionLine> lines_out(annotated_points.size());
+            tbb::parallel_for(tbb::blocked_range<size_t>(0, annotated_points.size(), 64), [&](const tbb::blocked_range<size_t> &r) {
+                for (size_t i = r.begin(); i < r.end(); ++i) {
                     const ExtrusionProcessor::ExtendedPoint &a = i > 0 ? annotated_points[i - 1] : annotated_points[i];
                     const ExtrusionProcessor::ExtendedPoint &b = annotated_points[i];
+                    // The originating entity is not needed to estimate the curling.
                     ExtrusionLine line_out{a.position.cast<float>(), b.position.cast<float>(), float((a.position - b.position).norm()),
-                                           extrusion};
+                                           nullptr};
 
                     Vec2f middle                               = 0.5 * (line_out.a + line_out.b);
                     auto [middle_distance, bottom_line_idx, x] = prev_layer_lines.distance_from_lines_extra<false>(middle);
@@ -1363,16 +1501,18 @@ void estimate_malformations(LayerPtrs &layers, const Params &params)
                                                                                                         prev_layer_lines.get_line(bottom_line_idx);
 
                     // correctify the distance sign using slice polygons
-                    float sign = (prev_layer_boundary.distance_from_lines<true>(middle.cast<double>()) + 0.5f * flow_width) < 0.0f ? -1.0f :
-                                                                                                                                     1.0f;
+                    float sign = (data.prev_layer_boundary.distance_from_lines<true>(middle.cast<double>()) + 0.5f * flow_width) < 0.0f ?
+                                     -1.0f :
+                                     1.0f;
 
                     line_out.curled_up_height = estimate_curled_up_height(middle_distance * sign, 0.5 * (a.curvature + b.curvature),
                                                                           l->height, flow_width, bottom_line.curled_up_height, params);
 
-                    current_layer_lines.push_back(line_out);
+                    lines_out[i] = line_out;
                 }
-            }
-        }
+            });
+            return lines_out;
+        });
 
         for (const ExtrusionLine &line : current_layer_lines) {
             if (line.curled_up_height > params.curling_tolerance_limit) {
@@ -1393,8 +1533,10 @@ void estimate_malformations(LayerPtrs &layers, const Params &params)
         }
 #endif
 
-        prev_layer_lines = LD{current_layer_lines};
-    }
+        prev_layer_lines = LD{std::move(current_layer_lines)};
+    });
+
+    tbb::parallel_pipeline(max_layers_in_flight(), layer_source & prepare_layer & estimate_layer);
 
 #ifdef DEBUG_FILES
     fclose(debug_file);

@@ -1,6 +1,7 @@
 #include <oneapi/tbb/blocked_range.h>
 #include <oneapi/tbb/concurrent_vector.h>
 #include <oneapi/tbb/parallel_for.h>
+#include <oneapi/tbb/parallel_invoke.h>
 #include <Slic3r/Log.hpp>
 #include <algorithm>
 #include <cmath>
@@ -598,8 +599,11 @@ void PrintObject::estimate_curled_extrusions()
                                                  min_acceleration,
                                                  this->config().get<int>("raft_layers"), this->config().get<Domain::BrimType>("brim_type"),
                                                  float(this->config().get<double>("brim_width"))};
-            SupportSpotsGenerator::estimate_supports_malformations(this->support_layers(), support_flow_width, params);
-            SupportSpotsGenerator::estimate_malformations(this->layers(), params);
+            // Support layers and object layers are independent of each other.
+            tbb::parallel_invoke(
+                [&]() { SupportSpotsGenerator::estimate_supports_malformations(this->support_layers(), support_flow_width, params); },
+                [&]() { SupportSpotsGenerator::estimate_malformations(this->layers(), params); }
+            );
             m_print->throw_if_canceled();
             SPDLOG_DEBUG("Estimating areas with curled extrusions - end");
         }
