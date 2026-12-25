@@ -1,6 +1,7 @@
 #include "Slic3r/Biz/libpgcode/LineView.hpp"
 
 #include <cassert>
+#include <string>
 
 namespace Slic3r::Biz::libpgcode {
 
@@ -178,22 +179,16 @@ void LineView::create_ins_and_del(const std::vector<EditingItem>& edits, std::ve
 }
 void LineView::calculate_insertions_shifts(std::vector<LineShift>& insertions) const
 {
-    for (int i=int(insertions.size()) - 1; i>=0; --i) {
-        // Calculate how all lines after line_idx (including) would shift
-        // if this was the only insertion.
-        int line_idx_shift = 0;
-        int content_shift = 0;
-
-        for (const std::string* s : insertions[i].lines) {
+    // Lines after an insertion are shifted by this insertion and by all the previous ones.
+    int line_idx_shift = 0;
+    int content_shift = 0;
+    for (LineShift& insertion : insertions) {
+        for (const std::string* s : insertion.lines) {
             ++line_idx_shift;
             content_shift += int(s->size());
         }
-
-        // Now apply this shift to all lines which were already processed.
-        for (int j=i; j<int(insertions.size()); ++j) {
-            insertions[j].line_idx_shift += line_idx_shift;
-            insertions[j].content_shift  += content_shift;
-        }
+        insertion.line_idx_shift += line_idx_shift;
+        insertion.content_shift  += content_shift;
     }
 }
 
@@ -218,8 +213,12 @@ void LineView::apply_insertions(const std::vector<LineShift>& insertions)
 
             int content_beg = m_line_indices[i];
             int content_end = first_fixed_content;
-            for (int j=content_end-1; j>=content_beg; --j)
-                m_content[j+ls.content_shift] = m_content[j];
+            // The ranges may overlap.
+            std::char_traits<char>::move(
+                m_content.data() + content_beg + ls.content_shift,
+                m_content.data() + content_beg,
+                size_t(content_end - content_beg)
+            );
             first_fixed_content = content_beg;
         }
         first_fixed_idx = ls.orig_line_idx;
@@ -252,11 +251,13 @@ void LineView::apply_deletions(const std::vector<LineShift>& deletions)
         if (next_del_idx < int(deletions.size()) && deletions[next_del_idx].orig_line_idx <= old_line_idx) {
             ++next_del_idx;
         } else {
+            // Read before m_line_indices is overwritten, both may be the same item.
+            const size_t content_beg = m_line_indices[old_line_idx];
+            const size_t content_end = old_line_idx + 1 < m_line_indices.size() ? m_line_indices[old_line_idx + 1] : m_content.size();
             m_line_indices[new_line_idx] = new_content_idx;
-            for (size_t j = m_line_indices[old_line_idx]; j < (old_line_idx+1 < m_line_indices.size() ? m_line_indices[old_line_idx + 1] : m_content.size()); ++j) {
-                m_content[new_content_idx] = m_content[j];
-                ++new_content_idx;
-            }
+            // The ranges may overlap.
+            std::char_traits<char>::move(m_content.data() + new_content_idx, m_content.data() + content_beg, content_end - content_beg);
+            new_content_idx += int(content_end - content_beg);
             ++new_line_idx;
         }
         ++old_line_idx;

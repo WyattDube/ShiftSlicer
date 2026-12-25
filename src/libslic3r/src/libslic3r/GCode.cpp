@@ -1478,8 +1478,8 @@ void GCodeGenerator::process_layers(
     size_t layer_to_print_idx = 0;
     const GCode::SmoothPathCache::InterpolationParameters interpolation_params = interpolation_parameters(print.config());
     std::vector<GCode::SmoothPathCache> smooth_path_cache_per_layer{layers_to_print.size()};
-    const auto smooth_path_interpolator = tbb::make_filter<void, size_t>(slic3r_tbb_filtermode::serial_in_order,
-        [this, &print, &layers_to_print, &layer_to_print_idx, &interpolation_params, &smooth_path_cache_per_layer](tbb::flow_control &fc) -> size_t {
+    const auto layer_source = tbb::make_filter<void, size_t>(slic3r_tbb_filtermode::serial_in_order,
+        [this, &print, &layers_to_print, &layer_to_print_idx](tbb::flow_control &fc) -> size_t {
             if (layer_to_print_idx >= layers_to_print.size()) {
                 if (layer_to_print_idx == layers_to_print.size() + (m_pressure_equalizer ? 1 : 0)) {
                     fc.stop();
@@ -1491,14 +1491,20 @@ void GCodeGenerator::process_layers(
                 }
             } else {
                 print.throw_if_canceled();
-                const size_t idx = layer_to_print_idx++;
+                return layer_to_print_idx++;
+            }
+        });
+    // Each layer fills in its own cache, thus the layers may be interpolated in parallel.
+    const auto smooth_path_interpolator = tbb::make_filter<size_t, size_t>(slic3r_tbb_filtermode::parallel,
+        [&layers_to_print, &interpolation_params, &smooth_path_cache_per_layer](const size_t idx) -> size_t {
+            // The NOP layer inserted for the pressure equalizer has no paths.
+            if (idx < layers_to_print.size()) {
                 GCode::SmoothPathCache &smooth_path_cache = smooth_path_cache_per_layer[idx];
                 for (const ObjectLayerToPrint &l : layers_to_print[idx].second) {
                     GCodeGenerator::smooth_path_interpolate(l, interpolation_params, smooth_path_cache);
                 }
-
-                return idx;
             }
+            return idx;
         });
     const auto generator = tbb::make_filter<size_t, LayerResult>(slic3r_tbb_filtermode::serial_in_order,
         [this, &print, &tool_ordering, &print_object_instances_ordering, &layers_to_print, &smooth_path_cache_global, &smooth_path_cache_per_layer](const size_t layer_to_print_idx) -> LayerResult {
@@ -1551,7 +1557,7 @@ void GCodeGenerator::process_layers(
         [&output_stream](std::string s) { output_stream.write(s); }
     );
 
-    tbb::filter<void, LayerResult> pipeline_to_layerresult = smooth_path_interpolator & generator;
+    tbb::filter<void, LayerResult> pipeline_to_layerresult = layer_source & smooth_path_interpolator & generator;
     if (m_spiral_vase)
         pipeline_to_layerresult = pipeline_to_layerresult & spiral_vase;
     if (m_pressure_equalizer)
@@ -1584,8 +1590,8 @@ void GCodeGenerator::process_layers(
     size_t layer_to_print_idx = 0;
     const GCode::SmoothPathCache::InterpolationParameters interpolation_params = interpolation_parameters(print.config());
     std::vector<GCode::SmoothPathCache> smooth_path_cache_per_layer{layers_to_print.size()};
-    const auto smooth_path_interpolator = tbb::make_filter<void, size_t> (slic3r_tbb_filtermode::serial_in_order,
-        [this, &print, &layers_to_print, &layer_to_print_idx, interpolation_params, &smooth_path_cache_per_layer](tbb::flow_control &fc) -> size_t {
+    const auto layer_source = tbb::make_filter<void, size_t>(slic3r_tbb_filtermode::serial_in_order,
+        [this, &print, &layers_to_print, &layer_to_print_idx](tbb::flow_control &fc) -> size_t {
             if (layer_to_print_idx >= layers_to_print.size()) {
                 if (layer_to_print_idx == layers_to_print.size() + (m_pressure_equalizer ? 1 : 0)) {
                     fc.stop();
@@ -1597,11 +1603,18 @@ void GCodeGenerator::process_layers(
                 }
             } else {
                 print.throw_if_canceled();
-                const size_t idx = layer_to_print_idx ++;
+                return layer_to_print_idx++;
+            }
+        });
+    // Each layer fills in its own cache, thus the layers may be interpolated in parallel.
+    const auto smooth_path_interpolator = tbb::make_filter<size_t, size_t>(slic3r_tbb_filtermode::parallel,
+        [&layers_to_print, &interpolation_params, &smooth_path_cache_per_layer](const size_t idx) -> size_t {
+            // The NOP layer inserted for the pressure equalizer has no paths.
+            if (idx < layers_to_print.size()) {
                 GCode::SmoothPathCache &smooth_path_cache = smooth_path_cache_per_layer[idx];
                 GCodeGenerator::smooth_path_interpolate(layers_to_print[idx], interpolation_params, smooth_path_cache);
-                return idx;
             }
+            return idx;
         });
     const auto generator = tbb::make_filter<size_t, LayerResult>(slic3r_tbb_filtermode::serial_in_order,
         [this, &print, &tool_ordering, &layers_to_print, &smooth_path_cache_global, single_object_idx, &smooth_path_cache_per_layer](const size_t layer_to_print_idx) -> LayerResult {
@@ -1651,7 +1664,7 @@ void GCodeGenerator::process_layers(
         [&output_stream](std::string s) { output_stream.write(s); }
     );
 
-    tbb::filter<void, LayerResult> pipeline_to_layerresult = smooth_path_interpolator & generator;
+    tbb::filter<void, LayerResult> pipeline_to_layerresult = layer_source & smooth_path_interpolator & generator;
     if (m_spiral_vase)
         pipeline_to_layerresult = pipeline_to_layerresult & spiral_vase;
     if (m_pressure_equalizer)

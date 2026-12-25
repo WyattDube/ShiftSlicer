@@ -1,8 +1,8 @@
 #include "ExtrusionProcessor.hpp"
 
+#include <array>
 #include <cassert>
 #include <iterator>
-#include <map>
 #include <optional>
 #include <cstddef>
 
@@ -393,7 +393,57 @@ ExtrusionEntityCollection split_extrusions_by_speed_limit_region(
     return result;
 }
 
-static std::map<float, float> calc_print_speed_sections(
+// Speed as a piecewise linear function of the distance from the previous layer.
+// It is evaluated for every overhanging path, thus it does not allocate.
+class SpeedSections
+{
+public:
+    // The sections have to be added by an increasing distance. Only the first one of equal distances is used.
+    void add(const float distance, const float speed)
+    {
+        if (m_size > 0 && m_sections[m_size - 1].distance == distance)
+            return;
+        assert(m_size < m_sections.size());
+        assert(m_size == 0 || m_sections[m_size - 1].distance < distance);
+        m_sections[m_size++] = {distance, speed};
+    }
+
+    float interpolate(const float distance) const
+    {
+        assert(m_size > 0);
+        size_t upper = 0;
+        while (upper < m_size && m_sections[upper].distance < distance)
+            ++upper;
+
+        if (upper == m_size) {
+            return m_sections[m_size - 1].speed;
+        } else if (upper == 0) {
+            return m_sections[0].speed;
+        }
+
+        const Section &upper_dist = m_sections[upper];
+        const Section &lower_dist = m_sections[upper - 1];
+        const float    t          = (distance - lower_dist.distance) / (upper_dist.distance - lower_dist.distance);
+        return (1.0f - t) * lower_dist.speed + t * upper_dist.speed;
+    }
+
+private:
+    struct Section
+    {
+        float distance;
+        float speed;
+    };
+
+    std::array<Section, 5> m_sections{};
+    size_t                 m_size{0};
+};
+
+static float overlap_percent_to_distance(const ExtrusionAttributes& attributes, const int percent)
+{
+    return attributes.width * (1.f - (float(percent) / 100.f));
+}
+
+static SpeedSections calc_print_speed_sections(
     const ExtrusionAttributes& attributes,
     const Biz::Slicing::ExtrudeConfig& config,
     const float external_perimeter_reference_speed,
@@ -401,67 +451,45 @@ static std::map<float, float> calc_print_speed_sections(
     const std::size_t extruder_id
 )
 {
-    struct OverhangWithSpeed
-    {
-        int                        percent;
-        Domain::FloatOrPercentage print_speed;
+    const float speed_base = external_perimeter_reference_speed > 0 ? external_perimeter_reference_speed : default_speed;
+
+    SpeedSections sections;
+    const auto add_section = [&](const int percent, const Domain::FloatOrPercentage& print_speed) {
+        const float speed = float(print_speed.get_abs_value(speed_base));
+        sections.add(overlap_percent_to_distance(attributes, percent), speed < EPSILON ? speed_base : speed);
     };
 
-    std::vector<OverhangWithSpeed> overhangs_with_speeds = {{100, Domain::FloatOrPercentage{default_speed}}};
+    add_section(100, Domain::FloatOrPercentage{default_speed});
     if (config.enable_dynamic_overhang_speeds.at(extruder_id)) {
-        overhangs_with_speeds = {{  0, config.overhang_speed_0.at(extruder_id)},
-                                 { 25, config.overhang_speed_1.at(extruder_id)},
-                                 { 50, config.overhang_speed_2.at(extruder_id)},
-                                 { 75, config.overhang_speed_3.at(extruder_id)},
-                                 {100, Domain::FloatOrPercentage{default_speed}}};
+        add_section(75, config.overhang_speed_3.at(extruder_id));
+        add_section(50, config.overhang_speed_2.at(extruder_id));
+        add_section(25, config.overhang_speed_1.at(extruder_id));
+        add_section(0, config.overhang_speed_0.at(extruder_id));
     }
 
-    const float            speed_base = external_perimeter_reference_speed > 0 ? external_perimeter_reference_speed : default_speed;
-    std::map<float, float> speed_sections;
-    for (OverhangWithSpeed &overhangs_with_speed : overhangs_with_speeds) {
-        const float distance = attributes.width * (1.f - (float(overhangs_with_speed.percent) / 100.f));
-        float       speed    = float(overhangs_with_speed.print_speed.get_abs_value(speed_base));
-
-        if (speed < EPSILON) {
-            speed = speed_base;
-        }
-
-        speed_sections[distance] = speed;
-    }
-
-    return speed_sections;
+    return sections;
 }
 
-static std::map<float, float> calc_fan_speed_sections(
+static SpeedSections calc_fan_speed_sections(
     const ExtrusionAttributes& attributes,
     const Biz::Slicing::ExtrudeConfig& config,
     const size_t extruder_id
 )
 {
-    struct OverhangWithFanSpeed
-    {
-        int              percent;
-        std::vector<int> fan_speed;
+    SpeedSections sections;
+    const auto add_section = [&](const int percent, const int fan_speed) {
+        sections.add(overlap_percent_to_distance(attributes, percent), float(fan_speed));
     };
 
-    const size_t                      num_extruders            = config.enable_dynamic_fan_speeds.size();
-    std::vector<OverhangWithFanSpeed> overhang_with_fan_speeds = {{100, std::vector<int>(num_extruders, 0)}};
+    add_section(100, 0);
     if (config.enable_dynamic_fan_speeds.at(extruder_id)) {
-        overhang_with_fan_speeds = {{  0, config.overhang_fan_speed_0},
-                                    { 25, config.overhang_fan_speed_1},
-                                    { 50, config.overhang_fan_speed_2},
-                                    { 75, config.overhang_fan_speed_3},
-                                    {100, std::vector<int>(num_extruders, 0)}};
+        add_section(75, config.overhang_fan_speed_3.at(extruder_id));
+        add_section(50, config.overhang_fan_speed_2.at(extruder_id));
+        add_section(25, config.overhang_fan_speed_1.at(extruder_id));
+        add_section(0, config.overhang_fan_speed_0.at(extruder_id));
     }
 
-    std::map<float, float> fan_speed_sections;
-    for (OverhangWithFanSpeed &overhang_with_fan_speed : overhang_with_fan_speeds) {
-        float distance               = attributes.width * (1.f - (float(overhang_with_fan_speed.percent) / 100.f));
-        float fan_speed              = float(overhang_with_fan_speed.fan_speed.at(extruder_id));
-        fan_speed_sections[distance] = fan_speed;
-    }
-
-    return fan_speed_sections;
+    return sections;
 }
 
 OverhangSpeeds calculate_overhang_speed(
@@ -475,34 +503,21 @@ OverhangSpeeds calculate_overhang_speed(
 {
     assert(attributes.overhang_attributes.has_value());
 
-    auto interpolate_speed = [](const std::map<float, float> &values, float distance) {
-        auto upper_dist = values.lower_bound(distance);
-        if (upper_dist == values.end()) {
-            return values.rbegin()->second;
-        } else if (upper_dist == values.begin()) {
-            return upper_dist->second;
-        }
-
-        auto  lower_dist = std::prev(upper_dist);
-        float t          = (distance - lower_dist->first) / (upper_dist->first - lower_dist->first);
-        return (1.0f - t) * lower_dist->second + t * upper_dist->second;
-    };
-
-    const std::map<float, float> speed_sections = calc_print_speed_sections(
+    const SpeedSections speed_sections = calc_print_speed_sections(
         attributes,
         config,
         external_perimeter_reference_speed,
         default_speed,
         extruder_id
     );
-    const std::map<float, float> fan_speed_sections = calc_fan_speed_sections(attributes, config, extruder_id);
+    const SpeedSections fan_speed_sections = calc_fan_speed_sections(attributes, config, extruder_id);
 
-    const float extrusion_speed   = std::min(interpolate_speed(speed_sections, attributes.overhang_attributes->start_distance_from_prev_layer),
-                                             interpolate_speed(speed_sections, attributes.overhang_attributes->end_distance_from_prev_layer));
-    const float curled_base_speed = interpolate_speed(speed_sections, attributes.width * attributes.overhang_attributes->proximity_to_curled_lines);
+    const float extrusion_speed   = std::min(speed_sections.interpolate(attributes.overhang_attributes->start_distance_from_prev_layer),
+                                             speed_sections.interpolate(attributes.overhang_attributes->end_distance_from_prev_layer));
+    const float curled_base_speed = speed_sections.interpolate(attributes.width * attributes.overhang_attributes->proximity_to_curled_lines);
 
-    const float fan_speed         = std::min(interpolate_speed(fan_speed_sections, attributes.overhang_attributes->start_distance_from_prev_layer),
-                                             interpolate_speed(fan_speed_sections, attributes.overhang_attributes->end_distance_from_prev_layer));
+    const float fan_speed         = std::min(fan_speed_sections.interpolate(attributes.overhang_attributes->start_distance_from_prev_layer),
+                                             fan_speed_sections.interpolate(attributes.overhang_attributes->end_distance_from_prev_layer));
 
     OverhangSpeeds overhang_speeds = {std::min(curled_base_speed, extrusion_speed), fan_speed};
     if (!config.enable_dynamic_overhang_speeds.at(extruder_id)) {
