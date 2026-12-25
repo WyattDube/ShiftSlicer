@@ -531,7 +531,8 @@ generate_print_object_regions(
     const VirtualExtruders& virtual_extruders,
     const float xy_size_compensation,
     const std::vector<unsigned int>& painting_extruders,
-    const bool has_painted_fuzzy_skin
+    const bool has_painted_fuzzy_skin,
+    Domain::FinalizedConfigCache& config_cache
 )
 {
     // Reuse the old object or generate a new one.
@@ -755,7 +756,7 @@ generate_print_object_regions(
 
     for (std::unique_ptr<PrintRegion>& region : all_regions) {
         region->add_config_override(macro_overrides);
-        region->finalize_config();
+        region->finalize_config(&config_cache);
     }
 
     return out;
@@ -1115,7 +1116,8 @@ tl::expected<PrintObjectsSyncResult, Errors> sync_print_objects(
     const Domain::PartialConfig& macro_overrides,
     const std::size_t num_extruders,
     const Vec3d& shrinkage_compensation,
-    Print* print
+    Print* print,
+    Domain::FinalizedConfigCache& config_cache
 )
 {
     PrintObjectsSyncResult result;
@@ -1129,7 +1131,12 @@ tl::expected<PrintObjectsSyncResult, Errors> sync_print_objects(
         const Domain::PartialConfig
             object_settings{{model_object->object_settings}, new_full_config->hw_config()};
 
-        const PrintObjectConfigView new_config{new_full_config, object_settings, macro_overrides};
+        const PrintObjectConfigView new_config{
+            new_full_config,
+            object_settings,
+            macro_overrides,
+            &config_cache
+        };
 
         for (PrintObjectTrafoAndInstances& new_instances : print_instances) {
             const auto current_instace_it{
@@ -1173,7 +1180,8 @@ tl::expected<RegionsSyncResult, Errors> sync_regions(
     const std::size_t num_extruders,
     const VirtualExtruders& virtual_extruders,
     const FullConfigFDMPtr& new_full_config,
-    const Domain::PartialConfig& macro_overrides
+    const Domain::PartialConfig& macro_overrides,
+    Domain::FinalizedConfigCache& config_cache
 )
 {
     RegionsSyncResult result;
@@ -1199,7 +1207,8 @@ tl::expected<RegionsSyncResult, Errors> sync_regions(
             virtual_extruders,
             print_object.is_mm_painted() ? 0.f : float(print_object.config().get<double>("xy_size_compensation")),
             painting_extruders,
-            print_object.is_fuzzy_skin_painted()
+            print_object.is_fuzzy_skin_painted(),
+            config_cache
         )};
         if (!new_regions) {
             return tl::unexpected{new_regions.error()};
@@ -1307,7 +1316,8 @@ tl::expected<ModelSyncResult, Errors> sync_model(
     const Vec3d& shrinkage_compensation,
     std::size_t num_extruders,
     const VirtualExtruders& virtual_extruders,
-    bool num_extruders_changed
+    bool num_extruders_changed,
+    Domain::FinalizedConfigCache& config_cache
 )
 {
     std::map<ObjectID, Domain::ModelObject*> current_model_objects;
@@ -1340,7 +1350,8 @@ tl::expected<ModelSyncResult, Errors> sync_model(
         macro_overrides,
         num_extruders,
         shrinkage_compensation,
-        print
+        print,
+        config_cache
     )};
     if (!print_objects_sync_result) {
         return tl::unexpected{print_objects_sync_result.error()};
@@ -1351,7 +1362,8 @@ tl::expected<ModelSyncResult, Errors> sync_model(
         num_extruders,
         virtual_extruders,
         new_full_config,
-        macro_overrides)};
+        macro_overrides,
+        config_cache)};
     if (!regions_sync_result) {
         return tl::unexpected{regions_sync_result.error()};
     }
@@ -1518,7 +1530,8 @@ static Domain::EffectiveValues collect_effective_values(
     const PrintConfigView& print_config,
     const PrintObjectPtrs& objects,
     const FullConfigFDMPtr& full_config,
-    const Domain::PartialConfig& macro_overrides)
+    const Domain::PartialConfig& macro_overrides,
+    Domain::FinalizedConfigCache& config_cache)
 {
     Domain::EffectiveValues out;
     out.print = print_config.effective_values();
@@ -1532,7 +1545,7 @@ static Domain::EffectiveValues collect_effective_values(
             PrintRegionConfigView
                 view{full_config, object->config().object_settings(), {volume_partial}};
             view.add_override(macro_overrides);
-            view.finalize();
+            view.finalize(&config_cache);
             out.volumes.emplace(volume->id(), view.effective_values());
         }
     }
@@ -1595,6 +1608,9 @@ Biz::Slicing::UpdateResult Print::apply(
     const Vec3d shrinkage_compensation{
         shrinkage_compensation_optional.value_or(Vec3d{1.0, 1.0, 1.0})
     };
+    // Most of the objects and volumes usually share their settings, resolve each distinct combination once.
+    Domain::FinalizedConfigCache config_cache;
+
     const auto model_sync_result{sync_model(
         m_model,
         model,
@@ -1605,7 +1621,8 @@ Biz::Slicing::UpdateResult Print::apply(
         shrinkage_compensation,
         num_extruders,
         virtual_extruders,
-        num_extruders_changed
+        num_extruders_changed,
+        config_cache
     )};
     if (!model_sync_result) {
         m_extruder_candidates.clear();
@@ -1732,7 +1749,7 @@ Biz::Slicing::UpdateResult Print::apply(
     }
 
     const Domain::EffectiveValues effective_values{
-        collect_effective_values(m_config, m_objects, new_full_config_ptr, macro_overrides)};
+        collect_effective_values(m_config, m_objects, new_full_config_ptr, macro_overrides, config_cache)};
 
     if (changed) {
         this->cleanup();

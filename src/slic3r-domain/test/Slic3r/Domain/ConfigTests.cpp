@@ -402,3 +402,64 @@ TEST_CASE("Config view merges partially defined slots element-wise", "[Config]")
         CHECK(view.get<std::vector<int>>(key) == std::vector<int>{5, 5, 5});
     }
 }
+
+TEST_CASE("Finalized config cache does not change the results", "[Config]")
+{
+    using Slic3r::Domain::ConfigView;
+    using Slic3r::Domain::FinalizedConfigCache;
+
+    const std::string key{"print_config_item_with_filament_and_object_override"};
+    TestPrintSettings print_settings;
+    print_settings.items.opt(key).set(22);
+    const std::vector<TestFilamentSettings> filament_settings(3);
+    const auto full_config{std::make_shared<TestFullConfig>(print_settings, filament_settings)};
+    const auto other_full_config{std::make_shared<TestFullConfig>(TestPrintSettings{}, filament_settings)};
+
+    const auto object_config{[&](const int value) {
+        TestObjectSettings object_settings;
+        object_settings.overrides.set(key, value);
+        return PartialConfig{{object_settings}, full_config->hw_config()};
+    }};
+
+    FinalizedConfigCache cache;
+    const auto check{[&](const auto& config, const std::vector<PartialConfig>& partial_configs) {
+        ConfigView expected{config, partial_configs};
+        expected.finalize();
+        // The first one fills the cache in, the second one is served from it.
+        for (int i{}; i < 2; ++i) {
+            ConfigView view{config, partial_configs};
+            view.finalize(&cache);
+            CHECK(view == expected);
+            CHECK(view.diff_keys(expected).empty());
+            CHECK(view.effective_values() == expected.effective_values());
+        }
+    }};
+
+    check(full_config, {});
+    check(full_config, {object_config(5)});
+    check(full_config, {object_config(6)});
+    check(full_config, {object_config(5), object_config(6)});
+    check(full_config, {object_config(6), object_config(5)});
+    check(other_full_config, {object_config(5)});
+}
+
+TEST_CASE("Copy of a finalized config view keeps its values", "[Config]")
+{
+    using Slic3r::Domain::ConfigView;
+
+    const std::string key{"print_config_item_with_filament_and_object_override"};
+    TestPrintSettings print_settings;
+    print_settings.items.opt(key).set(22);
+    const std::vector<TestFilamentSettings> filament_settings(3);
+
+    std::optional<ConfigView> view{std::in_place,
+        std::make_shared<TestFullConfig>(print_settings, filament_settings),
+        std::vector<PartialConfig>{}};
+    view->finalize();
+    const ConfigView copy{*view};
+    CHECK(copy == *view);
+    view.reset();
+
+    CHECK(copy.get<std::vector<int>>(key) == std::vector<int>{22, 22, 22});
+    CHECK(copy.hw_config().material_slot_count() == 3);
+}

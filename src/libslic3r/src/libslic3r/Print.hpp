@@ -99,9 +99,9 @@ public:
         return m_config;
     }
 
-    void finalize_config()
+    void finalize_config(Domain::FinalizedConfigCache* cache = nullptr)
     {
-        m_config.finalize();
+        m_config.finalize(cache);
     };
 
     void add_config_override(const Domain::PartialConfig& config)

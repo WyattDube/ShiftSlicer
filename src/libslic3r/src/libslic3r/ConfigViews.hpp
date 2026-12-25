@@ -56,11 +56,12 @@ public:
     PrintObjectConfigView(
         const Domain::FullConfigFDMPtr& full_config,
         const Domain::PartialConfig& object_settings,
-        const Domain::PartialConfig& macro_overrides
+        const Domain::PartialConfig& macro_overrides,
+        Domain::FinalizedConfigCache* cache = nullptr
     ):
         ConfigView{full_config, {object_settings, macro_overrides}}, m_object_settings{object_settings}
     {
-        finalize();
+        finalize(cache);
     }
 
     const Domain::PartialConfig& object_settings() const {

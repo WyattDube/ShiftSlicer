@@ -5,9 +5,11 @@
 #include <cfloat>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 #include "Slic3r/Domain/ConfigValue.hpp"
@@ -315,6 +317,8 @@ public:
 
 using FullConfigPtr = std::shared_ptr<const FullConfig>;
 
+class FinalizedConfigCache;
+
 class ConfigView
 {
 public:
@@ -323,14 +327,20 @@ public:
     template<class T>
     T get(const std::string& key) const {
         ASSERT(m_finalized);
-        const auto it{m_values.find(key)};
-        ASSERT(it != m_values.end());
+        const auto it{m_finalized->values.find(key)};
+        ASSERT(it != m_finalized->values.end());
         return it->second.get<T>();
     }
 
     bool operator==(const ConfigView& other) const;
 
-    void finalize();
+    /** @brief
+     * Resolves the values of all keys. The view must not be finalized yet.
+     *
+     * @param cache Optional. Views made of the same full config and equal partial configs
+     * share a single result through it. The outcome is the same as without the cache.
+     */
+    void finalize(FinalizedConfigCache* cache = nullptr);
 
     const std::map<std::string, ConfigValue>& values() const;
 
@@ -343,15 +353,46 @@ public:
     const Domain::Preset::HwPrinterConfig& hw_config() const;
 
 protected:
-    bool m_finalized{false};
+    friend class FinalizedConfigCache;
+
+    struct FinalizedConfig
+    {
+        std::map<std::string, ConfigValue> values;
+        EffectiveValueMap effective_values;
+    };
+
+    // Set once the view is finalized. Never modified, so that the copies of the view may share it.
+    std::shared_ptr<const FinalizedConfig> m_finalized;
     FullConfigPtr m_full_config;
     std::vector<PartialConfig> m_partial_configs;
-    std::vector<std::string> m_keys;
-    std::map<std::string, ConfigValue> m_values;
-    EffectiveValueMap m_effective_values;
-    Domain::Preset::HwPrinterConfig m_hw_config;
+    // Points into the full config, which it keeps alive.
+    std::shared_ptr<const Domain::Preset::HwPrinterConfig> m_hw_config;
 
+    std::vector<std::string> collect_keys() const;
     ConfigValue resolve_value(const std::string& key) const;
+    std::shared_ptr<const FinalizedConfig> make_finalized_config() const;
+};
+
+/** @brief
+ * Results of ConfigView::finalize(), to be shared by the views which would resolve to the same values.
+ *
+ * It keeps everything passed to it alive, thus it is meant to be short-lived. Not thread safe.
+ */
+class FinalizedConfigCache
+{
+private:
+    friend class ConfigView;
+
+    struct Entry
+    {
+        FullConfigPtr full_config;
+        std::vector<PartialConfig> partial_configs;
+        std::shared_ptr<const ConfigView::FinalizedConfig> result;
+    };
+
+    std::shared_ptr<const ConfigView::FinalizedConfig> find_or_make(const ConfigView& view);
+
+    std::unordered_multimap<std::size_t, Entry> m_entries;
 };
 
 } // namespace Slic3r::Domain

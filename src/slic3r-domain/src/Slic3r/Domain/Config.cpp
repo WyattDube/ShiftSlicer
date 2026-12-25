@@ -1440,31 +1440,24 @@ ConfigView::ConfigView(
     const std::vector<PartialConfig>& partial_configs
 ) :
     m_full_config{full_config},
-    m_partial_configs{partial_configs},
-    m_hw_config{full_config->hw_config()}
+    m_partial_configs{partial_configs}
 {
-    std::vector<std::string> partial_config_keys;
     ASSERT(m_full_config);
-    for (const PartialConfig& config : m_partial_configs) {
-        for (const auto& [key, _] : config.values()) {
-            partial_config_keys.push_back(key);
-        }
-    }
-
-    m_keys = m_full_config->keys();
-    m_keys.insert(m_keys.end(), partial_config_keys.begin(), partial_config_keys.end());
-    std::ranges::sort(m_keys);
-    m_keys.erase(std::unique(m_keys.begin(), m_keys.end()), m_keys.end());
+    m_hw_config = std::shared_ptr<const Preset::HwPrinterConfig>{
+        m_full_config,
+        &m_full_config->hw_config()
+    };
 }
 
 bool ConfigView::operator==(const ConfigView& other) const
 {
-    if (m_finalized != other.m_finalized) {
+    if ((m_finalized != nullptr) != (other.m_finalized != nullptr)) {
         return false;
     }
 
     if (m_finalized) {
-        return m_values == other.m_values;
+        return m_finalized == other.m_finalized
+            || m_finalized->values == other.m_finalized->values;
     }
 
     if (m_partial_configs.size() != other.m_partial_configs.size()) {
@@ -1476,12 +1469,38 @@ bool ConfigView::operator==(const ConfigView& other) const
         }
     }
 
-    return *m_full_config == *other.m_full_config;
+    return m_full_config == other.m_full_config || *m_full_config == *other.m_full_config;
 }
 
-void ConfigView::finalize() {
-    for (const std::string& key : m_keys) {
-        m_values[key] = resolve_value(key);
+void ConfigView::finalize(FinalizedConfigCache* cache)
+{
+    ASSERT(!m_finalized);
+    m_finalized = cache != nullptr ? cache->find_or_make(*this) : make_finalized_config();
+
+    m_full_config = {};
+    m_partial_configs = {};
+}
+
+std::vector<std::string> ConfigView::collect_keys() const
+{
+    std::vector<std::string> keys{m_full_config->keys()};
+    for (const PartialConfig& config : m_partial_configs) {
+        for (const auto& [key, _] : config.values()) {
+            keys.push_back(key);
+        }
+    }
+
+    std::ranges::sort(keys);
+    keys.erase(std::unique(keys.begin(), keys.end()), keys.end());
+    return keys;
+}
+
+std::shared_ptr<const ConfigView::FinalizedConfig> ConfigView::make_finalized_config() const
+{
+    const auto result{std::make_shared<FinalizedConfig>()};
+
+    for (const std::string& key : collect_keys()) {
+        result->values[key] = resolve_value(key);
 
         std::vector<EffectiveValue::Modification> modifications;
         const auto append{
@@ -1501,35 +1520,33 @@ void ConfigView::finalize() {
         }
 
         if (!modifications.empty()) {
-            m_effective_values[key].modifications = std::move(modifications);
+            result->effective_values[key].modifications = std::move(modifications);
         }
     }
 
     resolve_float_or_percentages(
-        m_values,
-        m_effective_values,
+        result->values,
+        result->effective_values,
         m_full_config->hw_config().technology);
 
     apply_compatibility_rules(
-        m_values,
-        m_effective_values,
+        result->values,
+        result->effective_values,
         m_full_config->extruder_candidates(),
         m_full_config->hw_config().technology);
 
-    m_finalized = true;
-
-    m_full_config = {};
-    m_partial_configs = {};
+    return result;
 }
 
 const std::map<std::string, ConfigValue>& ConfigView::values() const {
-    return m_values;
+    static const std::map<std::string, ConfigValue> no_values;
+    return m_finalized ? m_finalized->values : no_values;
 }
 
 const EffectiveValueMap& ConfigView::effective_values() const
 {
     ASSERT(m_finalized);
-    return m_effective_values;
+    return m_finalized->effective_values;
 }
 
 std::size_t ConfigView::hash() const
@@ -1544,9 +1561,15 @@ std::size_t ConfigView::hash() const
 
 std::vector<std::string> ConfigView::diff_keys(const ConfigView& other) const
 {
+    ASSERT(m_finalized);
+    ASSERT(other.m_finalized);
     std::vector<std::string> result;
-    for (const std::string& key : m_keys) {
-        if (m_values.at(key) != other.m_values.at(key)) {
+    if (m_finalized == other.m_finalized) {
+        return result;
+    }
+
+    for (const auto& [key, value] : m_finalized->values) {
+        if (value != other.m_finalized->values.at(key)) {
             result.push_back(key);
         }
     }
@@ -1555,7 +1578,7 @@ std::vector<std::string> ConfigView::diff_keys(const ConfigView& other) const
 }
 
 const Domain::Preset::HwPrinterConfig& ConfigView::hw_config() const {
-    return m_hw_config;
+    return *m_hw_config;
 }
 
 ConfigValue ConfigView::resolve_value(const std::string& key) const
@@ -1583,6 +1606,41 @@ ConfigValue ConfigView::resolve_value(const std::string& key) const
         return m_full_config->get_value(key);
     }
     return *result;
+}
+
+namespace {
+// Stricter than the equality of partial configs, which ignores the origin of the values.
+bool finalizes_equally(const PartialConfig& a, const PartialConfig& b)
+{
+    return a.values() == b.values()
+        && a.partially_defined_slots() == b.partially_defined_slots()
+        && a.effective_values() == b.effective_values();
+}
+} // namespace
+
+std::shared_ptr<const ConfigView::FinalizedConfig> FinalizedConfigCache::find_or_make(
+    const ConfigView& view
+)
+{
+    // The values are compared with a tolerance, but they are hashed exactly.
+    // Thus values that differ within the tolerance do not share the result.
+    std::size_t hash{std::hash<const FullConfig*>{}(view.m_full_config.get())};
+    for (const PartialConfig& partial_config : view.m_partial_configs) {
+        boost::hash_combine(hash, partial_config.hash());
+    }
+
+    const auto [begin, end]{m_entries.equal_range(hash)};
+    const auto it{std::find_if(begin, end, [&](const auto& item) {
+        const Entry& entry{item.second};
+        return entry.full_config == view.m_full_config
+            && std::ranges::equal(entry.partial_configs, view.m_partial_configs, finalizes_equally);
+    })};
+    if (it != end) {
+        return it->second.result;
+    }
+
+    const Entry entry{view.m_full_config, view.m_partial_configs, view.make_finalized_config()};
+    return m_entries.emplace(hash, entry)->second.result;
 }
 
 } // namespace Slic3r::Domain
