@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <map>
 #include <boost/functional/hash.hpp>
 
@@ -121,6 +122,16 @@ public:
         const Domain::BedInstance& bed
     );
 
+    /** @brief
+     * Runs the action and holds back the updates of the existing processes until it returns.
+     *
+     * Each process is then updated at most once, with the last update_process() request. A process
+     * that does not exist yet is still created immediately. May be nested, the updates are done
+     * after the outermost action. Main thread only. When the action throws, the requests stay
+     * pending until the next update.
+     */
+    void batch_updates(const std::function<void()>& action);
+
     /* Blocks the UI thread if the process is running! */
     void remove_bed(const Domain::SelectionId bed_instance_id);
     void slice_bed(
@@ -177,6 +188,10 @@ private:
 
     std::deque<SlicingRequest> m_slicing_queue;
     std::map<Domain::SlicingId, UpdateRequest> m_update_requests;
+    // Number of nested batch_updates() calls in progress.
+    std::size_t m_update_batch_depth{0};
+    // process_slicing_queue() was called during a batch and has to be repeated after it.
+    bool m_slicing_queue_held_back{false};
     Domain::SelectionId m_current_project_id{Domain::INVALID_ID};
     Platform::IMainThreadDispatcher& m_dispatcher;
     IThumbnailImageGenerator& m_thumbnail_image_generator;

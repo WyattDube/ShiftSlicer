@@ -2,6 +2,7 @@
 #include <Slic3r/Biz/Slicing/SlicingInteractor.hpp>
 #include <Slic3r/Biz/Platform/PlatformServices.hpp>
 #include "Slic3r/Assert.hpp"
+#include "Slic3r/Utils.hpp"
 #include "libslic3r/SLAResult.hpp"
 #include "libslic3r/I18N.hpp"
 #include "Slic3r/Biz/I18N.hpp"
@@ -9,6 +10,8 @@
 #include <fmt/core.h>
 #include <fmt/ostream.h>
 #include <tracy/Tracy.hpp>
+
+#include <utility>
 
 namespace Slic3r::Biz::Slicing {
 
@@ -88,6 +91,24 @@ void SlicingInteractor::update_process(
     }
 
     create_process(model, project_metadata, preset_metadata, config, bed, id);
+}
+
+void SlicingInteractor::batch_updates(const std::function<void()>& action)
+{
+    {
+        ++m_update_batch_depth;
+        const ScopeGuard leave_batch{[this]() { --m_update_batch_depth; }};
+        action();
+    }
+    if (m_update_batch_depth > 0) {
+        return;
+    }
+
+    if (std::exchange(m_slicing_queue_held_back, false)) {
+        process_slicing_queue();
+    } else {
+        process_update_requests();
+    }
 }
 
 void SlicingInteractor::remove_bed(const Domain::SelectionId bed_instance_id)
@@ -357,6 +378,12 @@ void SlicingInteractor::on_generated_support_points(
 
 void SlicingInteractor::process_slicing_queue()
 {
+    if (m_update_batch_depth > 0) {
+        // Slicing must not start with the data that are about to be updated.
+        m_slicing_queue_held_back = true;
+        return;
+    }
+
     process_update_requests();
 
     if (m_autoslicing_id && m_processes.contains(*m_autoslicing_id)) {
@@ -396,7 +423,7 @@ void SlicingInteractor::process_update_requests()
 {
     ZoneScoped;
 
-    if (m_update_requests.empty()) {
+    if (m_update_batch_depth > 0 || m_update_requests.empty()) {
         return;
     }
 

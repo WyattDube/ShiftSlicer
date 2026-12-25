@@ -1519,15 +1519,17 @@ std::string ProjectInteractor::load_models_to_project(
         const Domain::BedInstance& bed_instance{
             config_container->find_bed_instance(bed.instance_id)
         };
-        const FileLoadingLogic::ImportToSceneResult import_result{
-            FileLoadingLogic::add_imported_files_to_scene(
+        FileLoadingLogic::ImportToSceneResult import_result;
+        // Each added object changes the slicing input, update the slicing once for all of them.
+        slicing_interactor().batch_updates([&]() {
+            import_result = FileLoadingLogic::add_imported_files_to_scene(
                 std::move(data),
                 scene_interactor(),
                 config_container->bed().center()
                     + Biz::Algorithms::Point::to_2d(bed_instance.transformation.get_offset()),
                 import_options
-            )
-        };
+            );
+        });
         if (import_result.instances.empty()) {
             return FileOpen::FileLoadResult::Failed;
         }

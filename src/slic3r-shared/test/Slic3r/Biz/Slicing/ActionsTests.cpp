@@ -68,6 +68,95 @@ TEST_CASE_METHOD(SlicingFixture, "Update stops slicing", "[slicing][slicing-inte
     CHECK_THAT(status_listener.status_events, Equals(expected_events));
 }
 
+TEST_CASE_METHOD(SlicingFixture, "Batched updates are done once", "[slicing][slicing-interactor]") {
+    using namespace std::chrono_literals;
+
+    ModelOnBed model_on_bed{get_cubes_model(3, 5)};
+    const SlicingId id{0, model_on_bed.bed_instance.id().id};
+    const auto update{[&]() {
+        slicing.update_process(
+            model_on_bed.model,
+            model_on_bed.project_metadata,
+            model_on_bed.preset_metadata,
+            model_on_bed.config,
+            model_on_bed.bed_instance
+        );
+    }};
+
+    // The process does not exist yet, it is created and updated immediately.
+    update();
+
+    std::size_t runs{0};
+    slicing.batch_updates([&]() {
+        update();
+        slicing.batch_updates([&]() {
+            update();
+            ++runs;
+        });
+        update();
+        ++runs;
+    });
+    CHECK(runs == 2);
+
+    // The updates are immediate again.
+    update();
+
+    const StatusEvents expected_events{
+        StatusEvent{StatusCode::Updating, id},
+        StatusEvent{StatusCode::Modified, id},
+        StatusEvent{StatusCode::Updating, id},
+        StatusEvent{StatusCode::Modified, id},
+        StatusEvent{StatusCode::Updating, id},
+        StatusEvent{StatusCode::Modified, id},
+    };
+
+    REQUIRE(wait_for_status(dispatcher, status_listener, 3s, [&](const StatusEvents &events){
+        return events.size() >= expected_events.size();
+    }));
+
+    CHECK_THAT(status_listener.status_events, Equals(expected_events));
+}
+
+TEST_CASE_METHOD(SlicingFixture, "Slicing requested in a batch starts after the update", "[slicing][slicing-interactor]") {
+    using namespace std::chrono_literals;
+
+    ModelOnBed model_on_bed{get_cubes_model(1, 5)};
+    const SlicingId id{0, model_on_bed.bed_instance.id().id};
+    const auto update{[&]() {
+        slicing.update_process(
+            model_on_bed.model,
+            model_on_bed.project_metadata,
+            model_on_bed.preset_metadata,
+            model_on_bed.config,
+            model_on_bed.bed_instance
+        );
+    }};
+
+    update();
+    slicing.batch_updates([&]() {
+        update();
+        slicing.slice_bed(id);
+    });
+
+    const StatusEvents expected_events{
+        StatusEvent{StatusCode::Updating, id},
+        StatusEvent{StatusCode::Modified, id},
+        StatusEvent{StatusCode::Updating, id},
+        StatusEvent{StatusCode::Modified, id},
+        StatusEvent{StatusCode::Running, id},
+    };
+
+    REQUIRE(wait_for_status(dispatcher, status_listener, 3s, [&](const StatusEvents &events){
+        return events.size() >= expected_events.size();
+    }));
+
+    const StatusEvents first_events{
+        status_listener.status_events.begin(),
+        status_listener.status_events.begin() + expected_events.size()
+    };
+    CHECK_THAT(first_events, Equals(expected_events));
+}
+
 TEST_CASE_METHOD(SlicingFixture, "Update respects instances on bed", "[slicing][slicing-interactor][timeout]") {
     using namespace std::chrono_literals;
 
