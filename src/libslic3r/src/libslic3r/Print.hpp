@@ -47,6 +47,10 @@ namespace Biz::Slicing {
 class PrePreview;
 } // namespace Biz::Print
 
+namespace ModelInfo {
+class VisibilityCache;
+} // namespace ModelInfo
+
 namespace FillAdaptive {
     struct Octree;
     struct OctreeDeleter;
@@ -742,6 +746,8 @@ public:
     std::optional<WipeTowerData>            m_wipe_tower_data;
     // Outlines for the object labels, kept between the exports.
     GCode::InstanceOutlineCache             m_instance_outline_cache;
+    // Visibility of the objects for the seam placement, kept between the exports. Never null.
+    std::unique_ptr<ModelInfo::VisibilityCache> m_visibility_cache;
 
     Thumbnails thumbnails;
 

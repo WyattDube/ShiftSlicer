@@ -15,6 +15,7 @@
 #include "libslic3r/GCode/SeamPerimeters.hpp"
 #include "libslic3r/GCode/SeamChoice.hpp"
 #include "libslic3r/GCode/ModelVisibility.hpp"
+#include "libslic3r/GCode/VisibilityCache.hpp"
 
 namespace Slic3r::Seams {
 
@@ -47,6 +48,7 @@ public:
     void init(
         SpanOfConstPtrs<PrintObject> objects,
         const Params &params,
+        Slic3r::ModelInfo::VisibilityCache &visibility_cache,
         const std::function<void(void)> &throw_if_canceled
     );
 

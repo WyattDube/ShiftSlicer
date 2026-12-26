@@ -243,6 +243,8 @@ set(SLIC3R_SOURCES
     src/libslic3r/GCode/ToolOrdering.cpp
     src/libslic3r/GCode/Travels.cpp
     src/libslic3r/GCode/Travels.hpp
+    src/libslic3r/GCode/VisibilityCache.cpp
+    src/libslic3r/GCode/VisibilityCache.hpp
     src/libslic3r/GCode/Wipe.cpp
     src/libslic3r/GCode/Wipe.hpp
     src/libslic3r/GCode/WipeTower.cpp

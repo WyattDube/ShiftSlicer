@@ -99,14 +99,17 @@ TEST_CASE_METHOD(Slic3r::Test::SeamsFixture, "Seam benchmarks", "[Seams][.Benchm
     Placer placer;
     BENCHMARK_ADVANCED("Init seam placer aligned")(Catch::Benchmark::Chronometer meter) {
         meter.measure([&] {
-            return placer.init(print->objects(), params, [](){});
+            // Starts empty, so that the visibility is computed in every run.
+            Slic3r::ModelInfo::VisibilityCache visibility_cache;
+            return placer.init(print->objects(), params, visibility_cache, [](){});
         });
     };
 
     SECTION("Place seam"){
         using namespace Slic3r;
         Placer placer;
-        placer.init(print->objects(), params, [](){});
+        Slic3r::ModelInfo::VisibilityCache visibility_cache;
+        placer.init(print->objects(), params, visibility_cache, [](){});
         std::vector<std::tuple<const Layer*, const ExtrusionLoop*, const PrintRegion *>> loops;
 
         const PrintObject* object{print->objects().front()};

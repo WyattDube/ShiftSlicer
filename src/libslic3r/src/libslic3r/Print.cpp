@@ -12,6 +12,7 @@
 #include "libslic3r/Extruder.hpp"
 #include "libslic3r/Flow.hpp"
 #include "libslic3r/GCode/Thumbnails.hpp"
+#include "libslic3r/GCode/VisibilityCache.hpp"
 #include "libslic3r/Geometry/ConvexHull.hpp"
 #include "libslic3r/I18N_private.hpp"
 #include "libslic3r/ShortestPath.hpp"
@@ -97,7 +98,8 @@ Domain::Point PrintInstance::shift() const
 Print::Print() :
     m_on_fdm_result([](Biz::libpgcode::ProcessorResult&&) {}),
     m_on_wipe_tower_geometry([](Biz::Slicing::OptWipeTowerGeometry&&) {}),
-    m_on_generated_support_points([](GeneratedSupportPointsSnapshot&&) {})
+    m_on_generated_support_points([](GeneratedSupportPointsSnapshot&&) {}),
+    m_visibility_cache(std::make_unique<ModelInfo::VisibilityCache>())
 {}
 
 Print::Print(
@@ -107,7 +109,8 @@ Print::Print(
 ) :
     m_on_fdm_result(on_fdm_result),
     m_on_wipe_tower_geometry(on_wipe_tower_geometry),
-    m_on_generated_support_points(on_generated_support_points)
+    m_on_generated_support_points(on_generated_support_points),
+    m_visibility_cache(std::make_unique<ModelInfo::VisibilityCache>())
 {}
 
 Print::~Print() { this->clear(); }

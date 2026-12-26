@@ -1205,7 +1205,7 @@ Domain::ExtraPrintStatistics GCodeGenerator::_do_export(
     std::function<void(void)> throw_if_canceled_func = [&print]() { print.throw_if_canceled();};
 
     const Seams::Params params{Seams::Placer::get_params(print.config())};
-    m_seam_placer.init(print.objects(), params, throw_if_canceled_func);
+    m_seam_placer.init(print.objects(), params, *print.m_visibility_cache, throw_if_canceled_func);
 
     if (! (has_wipe_tower && print.config().get<bool>("single_extruder_multi_material_priming"))) {
         // Set initial extruder only after custom start G-code.

@@ -1245,6 +1245,52 @@ TEST_CASE("Object labels follow the objects between exports", "[LabelObjects]")
     }
 }
 
+TEST_CASE("Seams of repeated exports match a fresh slice", "[PrintApply]")
+{
+    TestConfig config;
+    config.print.items.opt("seam_position").set(Domain::SeamPosition::spAligned);
+
+    Domain::Model model;
+    Print print;
+    Slic3r::Test::init_print({TestMesh::ipadstand}, print, model, config);
+    update(print, model, config);
+    const std::string original{gcode_moves(print)};
+    const auto check_matches_fresh_slice = [&]()
+    {
+        update(print, model, config);
+        CHECK(gcode_moves(print) == fresh_gcode_moves(model, config));
+    };
+
+    SECTION("Speed changed")
+    {
+        config.print.items.opt("travel_speed").set<double>(77.);
+        check_matches_fresh_slice();
+        CHECK(gcode_moves(print) != original);
+    }
+    SECTION("Object rotated")
+    {
+        model.objects.front()->instances.front()->set_rotation({0., 0., 0.5});
+        check_matches_fresh_slice();
+    }
+    SECTION("Negative volume added")
+    {
+        add_volume(
+            model.objects.front(),
+            Biz::Algorithms::TriangleMesh::make_cube(5., 5., 5.),
+            Domain::ModelVolumeType::NEGATIVE_VOLUME
+        );
+        check_matches_fresh_slice();
+    }
+    SECTION("Seam position changed and restored")
+    {
+        config.print.items.opt("seam_position").set(Domain::SeamPosition::spRear);
+        check_matches_fresh_slice();
+        config.print.items.opt("seam_position").set(Domain::SeamPosition::spAligned);
+        update(print, model, config);
+        CHECK(gcode_moves(print) == original);
+    }
+}
+
 namespace {
 
 enum class ShownResult

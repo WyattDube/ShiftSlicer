@@ -73,6 +73,7 @@ Perimeters::LayerPerimeters sort_to_layers(Shells::Shells<> &&shells) {
 ObjectSeams precalculate_seams(
     const Params &params,
     ObjectLayerPerimeters &&seam_data,
+    Slic3r::ModelInfo::VisibilityCache &visibility_cache,
     const std::function<void(void)> &throw_if_canceled
 ) {
     ObjectSeams result;
@@ -83,11 +84,11 @@ ObjectSeams precalculate_seams(
             const Transform3d transformation{print_object->trafo_centered()};
             const Domain::ModelVolumePtrs &volumes{print_object->model_object()->volumes};
 
-            Slic3r::ModelInfo::Visibility
-                points_visibility{transformation, volumes, params.visibility, throw_if_canceled};
+            const std::shared_ptr<const Slic3r::ModelInfo::Visibility> points_visibility{
+                visibility_cache.get(transformation, volumes, params.visibility, throw_if_canceled)};
             throw_if_canceled();
             const Aligned::VisibilityCalculator visibility_calculator{
-                points_visibility, params.convex_visibility_modifier,
+                *points_visibility, params.convex_visibility_modifier,
                 params.concave_visibility_modifier};
 
             Shells::Shells<> shells{Shells::create_shells(std::move(layer_perimeters), params.max_distance)};
@@ -155,6 +156,7 @@ Params Placer::get_params(const Domain::ConfigView &config) {
 void Placer::init(
     SpanOfConstPtrs<PrintObject> objects,
     const Params &params,
+    Slic3r::ModelInfo::VisibilityCache &visibility_cache,
     const std::function<void(void)> &throw_if_canceled
 ) {
     SPDLOG_DEBUG("SeamPlacer: init: start");
@@ -178,7 +180,8 @@ void Placer::init(
     }
 
     this->params = params;
-    this->seams_per_object = precalculate_seams(params, std::move(perimeters_for_precalculation), throw_if_canceled);
+    this->seams_per_object = precalculate_seams(params, std::move(perimeters_for_precalculation), visibility_cache, throw_if_canceled);
+    visibility_cache.release_unused();
 
     SPDLOG_DEBUG("SeamPlacer: init: end");
 }
