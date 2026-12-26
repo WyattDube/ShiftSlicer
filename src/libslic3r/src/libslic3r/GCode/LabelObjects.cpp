@@ -9,6 +9,7 @@
 #include "Slic3r/Biz/Algorithms/ModelObject.hpp"
 #include "libslic3r/ClipperUtils.hpp"
 #include "libslic3r/GCode/GCodeWriter.hpp"
+#include "libslic3r/GCode/InstanceOutlineCache.hpp"
 #include "libslic3r/Model.hpp"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/TriangleMeshSlicer.hpp"
@@ -54,7 +55,7 @@ Polygon instance_outline(const PrintInstance* pi)
 }; // anonymous namespace
 
 
-void LabelObjects::init(const SpanOfConstPtrs<PrintObject>& objects, Domain::LabelObjectsStyle label_object_style, GCodeFlavor gcode_flavor)
+void LabelObjects::init(const SpanOfConstPtrs<PrintObject>& objects, Domain::LabelObjectsStyle label_object_style, GCodeFlavor gcode_flavor, InstanceOutlineCache& outline_cache)
 {
     m_label_objects_style = label_object_style;
     m_flavor = gcode_flavor;
@@ -122,7 +123,7 @@ void LabelObjects::init(const SpanOfConstPtrs<PrintObject>& objects, Domain::Lab
             }
 
             // Now calculate the polygon and center for Cancel Object (this is not always used).
-            Polygon outline = instance_outline(pi);
+            Polygon outline = outline_cache.get(pi->model_instance, [pi]() { return instance_outline(pi); });
             assert(! outline.empty());
             Algorithms::DouglasPeucker::douglas_peucker(outline, 50000.f);
             Point center = outline.centroid();
@@ -141,6 +142,9 @@ void LabelObjects::init(const SpanOfConstPtrs<PrintObject>& objects, Domain::Lab
             ++unique_id;
         }
     }
+
+    // Objects may have been moved, modified or removed since the last export.
+    outline_cache.release_unused();
 }
 
 bool LabelObjects::update(const PrintInstance *instance) {

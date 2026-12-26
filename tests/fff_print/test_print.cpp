@@ -1024,6 +1024,42 @@ TEST_CASE("Ironing of an object with a modifier slices the object again", "[Prin
     CHECK(gcode_moves(print) == fresh_gcode_moves(model, config));
 }
 
+TEST_CASE("Object labels follow the objects between exports", "[LabelObjects]")
+{
+    TestConfig config;
+    config.printer.items.opt("gcode_flavor").set(Domain::GCodeFlavor::gcfMarlinFirmware);
+    config.print.items.opt("gcode_label_objects").set(Domain::LabelObjectsStyle::Firmware);
+
+    Domain::Model model;
+    Print print;
+    Slic3r::Test::init_print({TestMesh::cube_20x20x20}, print, model, config);
+    const std::string original{objects_info(Test::gcode(print))};
+    Domain::ModelInstance& instance{*model.objects.front()->instances.front()};
+
+    SECTION("Unchanged")
+    {
+        config.printer.items.opt("silent_mode").set<bool>(false);
+        update(print, model, config);
+        CHECK(objects_info(Test::gcode(print)) == original);
+    }
+    SECTION("Moved")
+    {
+        instance.set_offset(instance.get_offset() + Vec3d{5., 3., 0.});
+        update(print, model, config);
+        const std::string moved{objects_info(Test::gcode(print))};
+        CHECK(moved != original);
+        CHECK(moved == objects_info(fresh_gcode(model, config)));
+    }
+    SECTION("Rotated")
+    {
+        instance.set_rotation({0., 0., 0.5});
+        update(print, model, config);
+        const std::string rotated{objects_info(Test::gcode(print))};
+        CHECK(rotated != original);
+        CHECK(rotated == objects_info(fresh_gcode(model, config)));
+    }
+}
+
 using SLAStep = std::variant<SLAPrintStep, SLAPrintObjectStep>;
 
 // Check that all other steps are done (hence the exclusive in the name).

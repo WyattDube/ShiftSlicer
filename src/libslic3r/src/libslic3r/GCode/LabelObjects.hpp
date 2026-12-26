@@ -16,10 +16,12 @@ class GCodeWriter;
 
 namespace GCode {
 
+class InstanceOutlineCache;
+
 class LabelObjects
 {
 public:
-    void init(const SpanOfConstPtrs<PrintObject>& objects, Domain::LabelObjectsStyle label_object_style, Domain::GCodeFlavor gcode_flavor);
+    void init(const SpanOfConstPtrs<PrintObject>& objects, Domain::LabelObjectsStyle label_object_style, Domain::GCodeFlavor gcode_flavor, InstanceOutlineCache& outline_cache);
     std::string all_objects_header() const;
     std::string all_objects_header_singleline_json() const;
 

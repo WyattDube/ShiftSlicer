@@ -25,6 +25,7 @@
 #include "libslic3r/Fill/FillAdaptive.hpp"
 #include "libslic3r/Fill/FillLightning.hpp"
 #include "libslic3r/Flow.hpp"
+#include "libslic3r/GCode/InstanceOutlineCache.hpp"
 #include "libslic3r/GCode/ToolOrdering.hpp"
 #include "libslic3r/GCode/WipeTower.hpp"
 #include "libslic3r/GeneratedSupportPoints.hpp"
@@ -739,6 +740,8 @@ public:
     // Following section will be consumed by the GCodeGenerator.
     ToolOrdering 							m_tool_ordering;
     std::optional<WipeTowerData>            m_wipe_tower_data;
+    // Outlines for the object labels, kept between the exports.
+    GCode::InstanceOutlineCache             m_instance_outline_cache;
 
     Thumbnails thumbnails;
 
