@@ -1,6 +1,6 @@
 kind: filament
 name: Prusament PLA
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI|COREONE_INDX)/
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI|COREONE_INDX)/ and ! print.high_temp_printhead
 id: Prusament PLA
 inherits:
 - '*PLA*'
@@ -9,59 +9,14 @@ features:
   $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
   $.brand.slug: prusament
 values:
-  bridge_fan_speed: 100
-  cooling: 1
-  disable_fan_first_layers: 1
-  end_filament_gcode: ; Filament-specific end gcode
-  extrusion_multiplier: 1
-  fan_always_on: 1
-  fan_below_layer_time: 100
-  filament_colour: ''
   filament_cooling_final_speed: 3.5
-  filament_cooling_initial_speed: 10
-  filament_cooling_moves: 2
-  filament_cost: 27.99
-  filament_density: 1.24
-  filament_diameter: 1.75
-  filament_infill_max_crossing_speed: 0
-  filament_infill_max_speed: 0
-  filament_loading_speed: 10
-  filament_loading_speed_start: 50
-  filament_max_volumetric_speed: 15
-  filament_minimal_purge_on_wipe_tower: 15
-  filament_notes: ''
-  filament_purge_multiplier: 100%
   filament_ramming_parameters: 250 100 40.1613 40.3548 40.4516 40.3548 40.2581| 0.05 40.1483 0.45 40.3419 0.95 40.3419 1.45 40.3419 1.95 40.3419 2.45 40.3419 2.95 40.3419 3.45 40.3419 3.95 40.3419 4.45 40.3419 4.95 40.3419
-  filament_soluble: 0
-  filament_spool_weight: 278
-  filament_stamping_distance: 45
-  filament_stamping_loading_speed: 29
-  filament_toolchange_delay: 0
-  travel_max_lift: 0.6
-  travel_ramping_lift: 1
-  travel_slope: 1
-  filament_type: PLA
-  filament_unloading_speed: 100
-  filament_unloading_speed_start: 100
-  filament_vendor: Prusa Polymers
-  first_layer_temperature: 215
-  full_fan_speed_layer: 3
-  max_fan_speed: 100
-  min_fan_speed: 100
-  min_print_speed: 15
-  slowdown_below_layer_time: 12
-  start_filament_gcode: M900 K0.036
-  temperature: 215
-  cooling_slowdown_logic: consistent_surface
-  cooling_perimeter_transition_distance: 10
   pressure_advance: enabled
 ## C1
 variants:
 - condition: printer.base_model == "COREONE"
   id: 8jNB9jdLQb2gFgDU7iRZyg
   values:
-    chamber_minimal_temperature: 0
-    chamber_temperature: 20
     enable_dynamic_fan_speeds: 1
     first_layer_temperature: 230
     idle_temperature: 170
@@ -132,6 +87,7 @@ variants:
         # filament_ramming_parameters: 250 100 39.871 39.871| 0.05 39.9547 0.45 39.9547 0.95 39.9547 1.45 39.9547 1.95 39.9547 2.45 39.9547 2.95 39.9547 3.45 39.9547 3.95 39.9547 4.45 39.9547 4.95 39.9547
         pressure_advance_value: 0.026
         temperature: 230
+        filament_infill_max_speed: 250
   # C1 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: Prusament PLA @COREONE 0.6
@@ -173,60 +129,70 @@ variants:
 - condition: printer.base_model == "COREONE_INDX"
   id: gjGtD6TnR9q6ZgcD1F72SQ
   values:
-    pressure_advance: automatic_calibration
-    chamber_minimal_temperature: 0
-    chamber_temperature: 20
-    enable_dynamic_fan_speeds: 1
     first_layer_temperature: 230
     temperature: 225
-    min_fan_speed: 85
-    min_print_speed: 20
-    overhang_fan_speed_0: 100
-    overhang_fan_speed_1: 100
-    overhang_fan_speed_2: 0
-    overhang_fan_speed_3: 0
-    filament_infill_max_crossing_speed: 200
-    filament_infill_max_speed: 0
-    fan_below_layer_time: 40
     start_filament_gcode: ; Filament g-code
-    filament_loading_speed: 0
-    filament_loading_speed_start: 0
-    filament_toolchange_delay: 0
-    filament_cooling_moves: 0
-    filament_cooling_initial_speed: 0
     filament_cooling_final_speed: 0
-    filament_stamping_loading_speed: 0
-    filament_stamping_distance: 0
-    filament_purge_multiplier: 100%
     filament_unloading_speed: 0
     filament_unloading_speed_start: 0
-    idle_temperature:
-    retract_length: 0.8
-    retract_length_toolchange: 0.8
-    wipe: true
-    retract_before_wipe: 70%
-    filament_multitool_ramming: 1
-    filament_multitool_ramming_flow: 30
-    filament_multitool_ramming_volume: 18
-    filament_minimal_purge_on_wipe_tower: 10
   variants:
-  # C1 0.4
+  # C1 INDX 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    name: Prusament PLA @COREONEINDX 0.25
+    id: TGKd4oi/RsCUfkRmOIHHOg
+    values:
+      first_layer_temperature: 225
+      temperature: 220
+      filament_max_volumetric_speed: 10
+      slowdown_below_layer_time: 5
+      pressure_advance_value: 0.13
+  # C1 INDX 0.4
   - condition: tool.nozzle_diameter == 0.4
     name: Prusament PLA @COREONEINDX 0.4
     id: zMqQpdotTUmvaZTq0OMI/g
     values:
       filament_max_volumetric_speed: 15
-      slowdown_below_layer_time: 8
+      slowdown_below_layer_time: 9
       pressure_advance_value: 0.038
     variants:
-    # C1 HF0.4
+    # C1 INDX HF0.4
     - condition: tool.nozzle_high_flow
       name: Prusament PLA @COREONEINDX HF0.4
       id: h2BZOYfPRV2UKu1BEaGnPw
       values:
         filament_max_volumetric_speed: 28
         pressure_advance_value: 0.038
-        temperature: 225
+  # C1 INDX 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    name: Prusament PLA @COREONEINDX 0.6
+    id: eqvW9ReHQ4+lAjB5PipUfA
+    values:
+      filament_max_volumetric_speed: 15
+      slowdown_below_layer_time: 15
+      pressure_advance_value: 0.021
+    variants:
+    # C1 INDX HF0.6
+    - condition: tool.nozzle_high_flow
+      name: Prusament PLA @COREONEINDX HF0.6
+      id: 1Ty2PIwqT96wJQe2gAENcg
+      values:
+        filament_max_volumetric_speed: 40
+  # C1 INDX 0.8
+  - condition: tool.nozzle_diameter == 0.8
+    name: Prusament PLA @COREONEINDX 0.8
+    id: hWItv1CbQB6z5LqVjs6PLA
+    values:
+      temperature: 230
+      filament_max_volumetric_speed: 18
+      slowdown_below_layer_time: 19
+      pressure_advance_value: 0.012
+    variants:
+    # C1 INDX HF0.8
+    - condition: tool.nozzle_high_flow
+      name: Prusament PLA @COREONEINDX HF0.8
+      id: iMxp2QG3QryPzuZayvNHtA
+      values:
+        filament_max_volumetric_speed: 46
   # END
   - name: '*quit*'
 ## XL
@@ -516,6 +482,7 @@ variants:
         # filament_ramming_parameters: 250 100 39.871 39.871| 0.05 39.9547 0.45 39.9547 0.95 39.9547 1.45 39.9547 1.95 39.9547 2.45 39.9547 2.95 39.9547 3.45 39.9547 3.95 39.9547 4.45 39.9547 4.95 39.9547
         pressure_advance_value: 0.026
         temperature: 230
+        filament_infill_max_speed: 250
   # MK4 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: Prusament PLA @MK4 0.6
@@ -559,7 +526,7 @@ variants:
   values:
     enable_dynamic_fan_speeds: 1
     first_layer_temperature: 230
-    idle_temperature: 150
+    idle_temperature: 70
     min_fan_speed: 70
     min_print_speed: 20
     overhang_fan_speed_0: 100
@@ -627,6 +594,7 @@ variants:
         # filament_ramming_parameters: 250 100 39.871 39.871| 0.05 39.9547 0.45 39.9547 0.95 39.9547 1.45 39.9547 1.95 39.9547 2.45 39.9547 2.95 39.9547 3.45 39.9547 3.95 39.9547 4.45 39.9547 4.95 39.9547
         pressure_advance_value: 0.026
         temperature: 230
+        filament_infill_max_speed: 250
   # MK4S 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: Prusament PLA @MK4S 0.6

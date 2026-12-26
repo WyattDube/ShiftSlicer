@@ -7,10 +7,11 @@ inherits:
 name: Prusament PA11
 id: Prusament PA11
 # C1 0.4/0.6
-condition: (printer.base_model == "COREONE" and (tool.nozzle_diameter == 0.4 or tool.nozzle_diameter == 0.6))
 features:
   $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
   $.brand.slug: prusament
+  $.type: PA11
+condition: (printer.base_model == "COREONE" and (tool.nozzle_diameter == 0.4 or tool.nozzle_diameter == 0.6)) and ! print.high_temp_printhead
 values:
   filament_cost: '104.99'
   filament_vendor: Prusa Polymers

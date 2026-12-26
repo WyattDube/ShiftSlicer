@@ -1,0 +1,29 @@
+kind: filament
+inherits:
+- '*PPA*'
+features:
+  $.type: PPA
+  $.tags: [abrasive]
+  $.properties.min_nozzle_diameter: 0.4
+condition: printer.base_model=="COREONE" and tool.nozzle_high_temp and print.high_temp_printhead
+id: Siraya Tech Fibreheart PPA-CF
+values:
+  filament_abrasive: true
+  filament_vendor: Siraya Tech
+variants:
+## C1
+- condition: printer.base_model == "COREONE"
+  id: iIq48a31TL20vwrk/3J24g
+  variants:
+  # C1 0.4HT
+  - condition: tool.nozzle_diameter == 0.4
+    name: Siraya Tech Fibreheart PPA-CF @COREONE 0.4HT
+    id: qy//is9IQ6O/OHjRf/w1pg
+    values:
+      pressure_advance_value: 0.02
+  # C1 0.6HT
+  - condition: tool.nozzle_diameter == 0.6
+    name: Siraya Tech Fibreheart PPA-CF @COREONE 0.6HT
+    id: Cq60jtEVQgqbwO7k6Jy5KQ
+    values:
+      pressure_advance_value: 0.012

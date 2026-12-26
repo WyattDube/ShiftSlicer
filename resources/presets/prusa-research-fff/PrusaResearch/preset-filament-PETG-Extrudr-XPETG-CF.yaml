@@ -15,6 +15,7 @@ values:
   filament_cost: 62.49
   filament_density: 1.29
   filament_spool_weight: 230
+  filament_infill_max_speed: 0
 variants:
 - condition: printer.base_model=~/(COREONE|MK4|XL)/
   id: XsgK+aXoR4Gp0JZxGn72Bg

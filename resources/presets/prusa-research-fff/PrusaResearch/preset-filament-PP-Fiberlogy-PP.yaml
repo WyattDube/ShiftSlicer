@@ -44,7 +44,7 @@ kind: filament
 id: '*sheets_PP_fiberlogypp*'
 variants:
 # STANDARD sheet
-- condition: sheet.type != "PP"
+- condition: sheet.type != "pp"
   id: QJ3RvksrQQGEpJASYH1iPA
   values:
     first_layer_bed_temperature: 100
@@ -59,7 +59,7 @@ variants:
       # first_layer_bed_temperature: 105
       # bed_temperature: 105
 # PP sheet
-- condition: sheet.type == "PP"
+- condition: sheet.type == "pp"
   id: LfQgsPrgSkGF++bEWdREFw
   values:
     first_layer_bed_temperature: 100
@@ -160,6 +160,7 @@ variants:
     id: 70OX9AFcRx6gTgEMJ+Y1Ow
     values:
       filament_max_volumetric_speed: 5
+      pressure_advance_value: 0.09
     variants:
     # MK3.5 0.25 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -176,6 +177,7 @@ variants:
     id: GXNIdI0ySS2Sg5PHRzZU4Q
     values:
       filament_max_volumetric_speed: 5
+      pressure_advance_value: 0.02
     variants:
     # MK3.5 0.4 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -187,11 +189,13 @@ variants:
     id: KpDHAcv4SgybWaMHJ5MgOw
     values:
       filament_max_volumetric_speed: 6
+      pressure_advance_value: 0.018
   # 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: /Rm5IdvOS0+INy+vTIn+MQ
     values:
       filament_max_volumetric_speed: 7
+      pressure_advance_value: 0.012
     variants:
     # MK3.5 0.6 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -203,6 +207,7 @@ variants:
     id: NNFtE8BkRN2ukP7qMAm3Gw
     values:
       filament_max_volumetric_speed: 10
+      pressure_advance_value: 0.01
 ## MK3
 - condition: printer.base_model == "MK3"
   id: vlZhUvddRbqn3H4fNjfHlw

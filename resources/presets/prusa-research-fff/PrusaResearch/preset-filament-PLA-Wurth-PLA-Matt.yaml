@@ -1,0 +1,184 @@
+kind: filament
+inherits:
+- '*PLA*'
+name: Würth PLA Matt
+id: Würth PLA Matt
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter == 0.4 and ! print.high_temp_printhead
+values:
+  extrusion_multiplier: 1
+  filament_cost: 0
+  filament_density: 1.24
+  filament_spool_weight: 260
+  filament_vendor: Würth
+  first_layer_temperature: 230
+  temperature: 220
+variants:
+## CORE One
+- condition: printer.base_model == "COREONE"
+  id: TZeqzvm5qWNs8oMI+jMwJg
+  values:
+    filament_max_volumetric_speed: 15
+    max_fan_speed: 100
+    min_fan_speed: 80
+    slowdown_below_layer_time: 8
+  variants:
+  # CORE One 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: Gg3izEGSOOax+Hf6NuuPJg
+    values:
+      pressure_advance_value: 0.1
+  # CORE One 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: EC/+2ct1B01nNrTLILIwoQ
+    values:
+      pressure_advance_value: 0.07
+  # CORE One 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: S0tomM0nwRKHeBIs3Ol65w
+    values:
+      pressure_advance_value: 0.03
+    variants:
+    # CORE One HF0.4
+    - condition: tool.nozzle_high_flow
+      id: 5DaIm2ZssaPph2gwYYSqEQ
+      values:
+        filament_max_volumetric_speed: 21
+  # CORE One 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: JCP8fk7gToOKded1uqkbEw
+    values:
+      pressure_advance_value: 0.021
+## XL
+- condition: printer.model == "XL"
+  id: zJbaCT5B2GGs6nCWr22iCw
+  variants:
+  # XL 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: pnnmOX4PmAh3PFPlH7aReA
+    values:
+      filament_max_volumetric_speed: 15
+      pressure_advance_value: 0.1
+  # XL 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: KqDhXnSiUjCm6bpBoCumcg
+    values:
+      filament_max_volumetric_speed: 15
+      pressure_advance_value: 0.07
+  # XL HF0.4
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: 0BmHLLz7tTheoyKxD9qPdA
+    values:
+      pressure_advance_value: 0.03
+  # XL 0.4
+  - condition: tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow
+    id: HHeBgmVmEQ2ZlrCWrN7xBA
+    values:
+      filament_max_volumetric_speed: 15
+      pressure_advance_value: 0.03
+  # XL 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: X3K79xaFonv1olg0tFrYcA
+    values:
+      filament_max_volumetric_speed: 15
+      pressure_advance_value: 0.021
+## XL+
+- condition: printer.model == "XLP"
+  id: rgh2hsjdooLP9dvJehFZ/Q
+  values:
+    filament_max_volumetric_speed: 15
+    max_fan_speed: 100
+    min_fan_speed: 80
+  variants:
+  # XL+ 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: m51xnHZcbvrYQPg4KcqlQQ
+    values:
+      pressure_advance_value: 0.1
+  # XL+ 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: CcfaokqVoLx/eRIovVt0Zg
+    values:
+      pressure_advance_value: 0.07
+  # XL+ 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: RXZBfsGsgwejbSJ/6yRHWA
+    values:
+      pressure_advance_value: 0.03
+    variants:
+    # XL+ HF0.4
+    - condition: tool.nozzle_high_flow
+      id: skotuKVYIxJdxjKCwSPiWw
+      values:
+        filament_max_volumetric_speed: 21
+  # XL+ 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: Eu4x4et4wrxKKXtIk1Kq1A
+    values:
+      pressure_advance_value: 0.021
+## MK4
+- condition: printer.model=~/(MK4|MK3.9)/
+  id: OQ7VGVNabjrt/3JrZt3OLw
+  values:
+    filament_max_volumetric_speed: 15
+  variants:
+  # MK4 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: 5pntAUfhulCXaXXN9dxAWw
+    values:
+      pressure_advance_value: 0.1
+  # MK4 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: Eyk81fAKGLmc5IeBSJHgcw
+    values:
+      pressure_advance_value: 0.07
+  # MK4 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: 0MHzNTkSIQAKGLLG+ReNjw
+    values:
+      pressure_advance_value: 0.03
+    variants:
+    # MK4 HF0.4
+    - condition: tool.nozzle_high_flow
+      id: CqCx5cfbXifCuGtGksSb2g
+      values:
+        filament_max_volumetric_speed: 21
+  # MK4 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: lctBdCntHS1JJqhimRXEnQ
+    values:
+      pressure_advance_value: 0.021
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: 84Am/33e0XsXH6dNSwKUWg
+  values:
+    filament_max_volumetric_speed: 15
+    max_fan_speed: 100
+    min_fan_speed: 70
+    slowdown_below_layer_time: 10
+  variants:
+  # MK4S 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: qxjaXaM1htB6jt5RuUzdBw
+    values:
+      pressure_advance_value: 0.1
+  # MK4S 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: 4LXRdW+nXyB2FfJE5qCi4Q
+    values:
+      pressure_advance_value: 0.07
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: yK+bN4o1YOde3UJgytRw1g
+    values:
+      pressure_advance_value: 0.03
+    variants:
+    # MK4S HF0.4
+    - condition: tool.nozzle_high_flow
+      id: f+PDHgnx1LLWsEdAMYa1Lw
+      values:
+        filament_max_volumetric_speed: 21
+  # MK4S 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: bw3wgjFcd7WkOnY9qRIPRA
+    values:
+      pressure_advance_value: 0.021

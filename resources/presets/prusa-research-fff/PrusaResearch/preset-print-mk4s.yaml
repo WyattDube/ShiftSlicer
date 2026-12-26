@@ -54,9 +54,9 @@ variants:
     perimeters: 2
     raft_contact_distance: 0.15
     raft_expansion: 1.5
-    raft_first_layer_density: 80%
+    raft_first_layer_density: 90%
     raft_first_layer_expansion: 3
-    support_material_first_layer_density: 80%
+    support_material_first_layer_density: 90%
     support_material_first_layer_expansion: 3
     seam_position: aligned
     small_perimeter_speed: 170
@@ -141,7 +141,7 @@ variants:
             top_solid_infill_acceleration: 1500
             default_acceleration: 3000
             infill_speed: 140
-            perimeters: 3
+            perimeters: 2
             top_infill_extrusion_width: 0.4
             overhang_speed_3: 80%
             bridge_speed: 40
@@ -585,6 +585,7 @@ variants:
           fill_density: 20%
           first_layer_solid_infill_speed: 70
           over_bridge_speed: 0
+          wipe_tower_extra_flow: 200%
         variants:
 # 0.6HF/0.15mm layer
         - name: 0.15mm STRUCTURAL @MK4S 0.6HF
@@ -1227,6 +1228,7 @@ variants:
         bottom_solid_min_thickness: 0.5
         first_layer_speed: 30
         elefant_foot_compensation: 0
+        first_layer_solid_infill_speed: 60
       variants:
 # 0.3n/0.12mm layer
       - name: 0.12mm STRUCTURAL @MK4S 0.3
@@ -1368,7 +1370,7 @@ variants:
           top_solid_infill_acceleration: 1500
           default_acceleration: 3000
           infill_speed: 140
-          perimeters: 3
+          perimeters: 2
           top_infill_extrusion_width: 0.4
           overhang_speed_3: 80%
           bridge_speed: 40
@@ -1677,6 +1679,7 @@ variants:
         fill_density: 20%
         first_layer_solid_infill_speed: 70
         over_bridge_speed: 0
+        wipe_tower_extra_flow: 200%
       variants:
 # 0.6n/0.15mm layer
       - name: 0.15mm STRUCTURAL @MK4S 0.6
@@ -1764,7 +1767,7 @@ variants:
           external_perimeter_speed: 125
           small_perimeter_speed: 125
           solid_infill_speed: 110
-          infill_speed: 110
+          infill_speed: 140
           bridge_speed: 40
           gap_fill_speed: 80
           external_perimeter_acceleration: 2500
@@ -1817,7 +1820,7 @@ variants:
           perimeter_speed: 90
           external_perimeter_speed: 80
           small_perimeter_speed: 80
-          infill_speed: 100
+          infill_speed: 140
           solid_infill_speed: 90
           bridge_speed: 40
           external_perimeter_acceleration: 2000
@@ -1872,7 +1875,7 @@ variants:
           perimeter_speed: 70
           external_perimeter_speed: 70
           small_perimeter_speed: 70
-          infill_speed: 100
+          infill_speed: 120
           bridge_speed: 40
           external_perimeter_acceleration: 2000
           perimeter_acceleration: 2500

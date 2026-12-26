@@ -3,11 +3,11 @@ inherits:
 - '*PLASILK*'
 name: Prusament PLA Blend
 id: Prusament PLA Blend
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI|COREONE_INDX)/ and ! ((printer.supports_mmu2s or printer.supports_mmu3_8bit) and ! feeder.single_mode)
 features:
   $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
   $.brand.slug: prusament
   $.tags: [blend]
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI|COREONE_INDX)/ and ! ((printer.supports_mmu2s or printer.supports_mmu3_8bit) and ! feeder.single_mode) and ! print.high_temp_printhead
 values:
   filament_cost: '27.99'
   filament_vendor: Prusa Polymers
@@ -19,6 +19,15 @@ variants:
     first_layer_temperature: 230
     temperature: 225
   variants:
+  # C1 INDX 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: h/EmqJzuTceXbYlVAhwa9w
+    values:
+      temperature: 220
+      filament_max_volumetric_speed: 7
+      slowdown_below_layer_time: 6
+      pressure_advance_value: 0.09
+      filament_infill_max_crossing_speed: 100
   # C1 INDX 0.4
   - condition: tool.nozzle_diameter == 0.4
     id: 0lsyKurlQ4SPU90eHzrSAQ
@@ -33,3 +42,31 @@ variants:
       id: jHUNG0hxQ3CCIYv/UO+GVw
       values:
         filament_max_volumetric_speed: 12.5
+  # C1 INDX 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    id: hmhwZfDvSK2fLZeEF+a+tA
+    values:
+      slowdown_below_layer_time: 15
+      pressure_advance_value: 0.028
+      filament_infill_max_crossing_speed: 130
+    variants:
+    # C1 INDX HF0.6
+    - condition: tool.nozzle_high_flow
+      id: fxHXZeGWRQG65PDTbSklGA
+      values:
+        filament_max_volumetric_speed: 20
+  # C1 INDX 0.8
+  - condition: tool.nozzle_diameter == 0.8
+    id: L3lOdffwSQWSm3mKkWF1lQ
+    values:
+      temperature: 230
+      filament_max_volumetric_speed: 18
+      slowdown_below_layer_time: 19
+      pressure_advance_value: 0.02
+      filament_infill_max_crossing_speed: 130
+    variants:
+    # C1 INDX HF0.8
+    - condition: tool.nozzle_high_flow
+      id: Eqx8/YxJSPOjfXhaHR/rnA
+      values:
+        filament_max_volumetric_speed: 25

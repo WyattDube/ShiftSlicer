@@ -48,3 +48,26 @@ variants:
       id: EtUulR11QuG07+bpaUnd+w
       values:
         filament_max_volumetric_speed: 20
+- condition: printer.base_model == "MK3.5"
+  id: UcBRbw1peENLBlraD834qA
+  variants:
+  - condition: tool.nozzle_diameter == 0.25
+    id: M7auPzTCll7fIAYyUJOhrg
+    values:
+      pressure_advance_value: 0.09
+  - condition: tool.nozzle_diameter == 0.4
+    id: 975QvCwK9QwWcmEkdrltBA
+    values:
+      pressure_advance_value: 0.02
+  - condition: tool.nozzle_diameter == 0.5
+    id: GhnqnnH7iLEXoeTXGF77Vg
+    values:
+      pressure_advance_value: 0.018
+  - condition: tool.nozzle_diameter == 0.6
+    id: 0ot3Kfmk3Gqea2RlDYDqJA
+    values:
+      pressure_advance_value: 0.012
+  - condition: tool.nozzle_diameter == 0.8
+    id: cHVTv5eo4qOx42eEVPPyiw
+    values:
+      pressure_advance_value: 0.01

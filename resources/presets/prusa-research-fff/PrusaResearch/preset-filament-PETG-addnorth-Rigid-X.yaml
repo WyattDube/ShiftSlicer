@@ -19,6 +19,7 @@ values:
   min_fan_speed: 20
   max_fan_speed: 60
   min_print_speed: 20
+  filament_infill_max_speed: 0
 variants:
 - condition: printer.model=~/(COREONE|COREONEL|COREONEOAK|MK4S|MK3.9S|XLP)/
   id: 5ymJUIPtSJq0bY8zB1ho/A

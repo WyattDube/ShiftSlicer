@@ -2,6 +2,8 @@ kind: print
 id: '*common COREONEL*'
 values:
   default_material: Prusament PLA
+features:
+  high_temp_printhead: false
 variants:
 - condition: printer.model == "COREONEL"
   id: uCTI5HmoSFar4ZX010v06A
@@ -51,6 +53,11 @@ variants:
       retract_length: 0.7
       retract_lift: 0.2
       retract_speed: 45
+    variants:
+    - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
+      id: qXnbsTVPvJm1VYP6vxLbtQ
+      values:
+        max_layer_height: 0.25
   # 0.4HF    
       # variants:
         # -condition: tool.nozzle_high_flow
@@ -81,7 +88,7 @@ variants:
       deretract_speed: 25
       max_layer_height: 0.40
       min_layer_height: 0.15
-      retract_before_wipe: 0%
+      retract_before_wipe: 80%
       retract_length: 0.7
       retract_lift: 0.2
       retract_speed: 45
@@ -155,9 +162,9 @@ variants:
     perimeters: 2
     raft_contact_distance: 0.15
     raft_expansion: 1.5
-    raft_first_layer_density: 80%
+    raft_first_layer_density: 90%
     raft_first_layer_expansion: 3
-    support_material_first_layer_density: 80%
+    support_material_first_layer_density: 90%
     support_material_first_layer_expansion: 3
     seam_position: aligned
     small_perimeter_speed: 170
@@ -214,7 +221,7 @@ variants:
   - name: '*non-MMU branch*'
     id: kF/piufVRwSfXEdhC4TjnA
     variants:
-    - condition: tool.nozzle_high_flow
+    - condition: tool.nozzle_high_flow and ! tool.nozzle_high_temp
       id: /ovGtqKGTX6HC3p8t7GyCw
 # 0.4 high-flow nozzle
       variants:
@@ -243,7 +250,7 @@ variants:
             default_acceleration: 3000
             infill_speed: 140
             infill_acceleration: 6000
-            perimeters: 3
+            perimeters: 2
             top_infill_extrusion_width: 0.4
             overhang_speed_2: 30
             overhang_speed_3: 80%
@@ -260,9 +267,9 @@ variants:
             support_material_speed: 120
             support_material_interface_speed: 50
             bottom_solid_layers: 5
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             infill_speed: 120
             solid_infill_speed: 140
             gap_fill_speed: 60
@@ -271,7 +278,7 @@ variants:
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
             default_acceleration: 3000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             overhang_speed_2: 45
             overhang_speed_3: 90%
         - name: 0.15mm BALANCED @COREONEL 0.4HF
@@ -392,9 +399,9 @@ variants:
             infill_extrusion_width: 0.5
             solid_infill_extrusion_width: 0.5
             support_material_extrusion_width: 0.4
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             infill_speed: 120
             solid_infill_speed: 140
             gap_fill_speed: 60
@@ -404,7 +411,7 @@ variants:
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             overhang_speed_2: 45
             overhang_speed_3: 90%
         - name: 0.25mm BALANCED @COREONEL 0.4HF
@@ -551,9 +558,9 @@ variants:
             top_solid_layers: 6
             support_material_contact_distance: 0.2
             raft_contact_distance: 0.17
-            perimeter_speed: 70
-            small_perimeter_speed: 50
-            external_perimeter_speed: 50
+            perimeter_speed: 75
+            small_perimeter_speed: 45
+            external_perimeter_speed: 45
             infill_speed: 200
             solid_infill_speed: 180
             top_solid_infill_speed: 70
@@ -564,7 +571,7 @@ variants:
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
             bridge_acceleration: 1000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             overhang_speed_2: 45
 # 0.5HF/0.20mm layer
         - name: 0.20mm STRUCTURAL @COREONEL 0.5HF
@@ -578,9 +585,9 @@ variants:
             top_solid_infill_speed: 70
             gap_fill_speed: 70
             bridge_acceleration: 1000
-            perimeter_speed: 70
-            small_perimeter_speed: 50
-            external_perimeter_speed: 50
+            perimeter_speed: 75
+            small_perimeter_speed: 45
+            external_perimeter_speed: 45
             infill_speed: 200
             solid_infill_speed: 120
             bridge_speed: 40
@@ -588,7 +595,7 @@ variants:
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             overhang_speed_2: 45
         - name: 0.20mm SPEED @COREONEL 0.5HF
           id: RCU30hWySlKsYDenEBVlbw
@@ -610,6 +617,31 @@ variants:
             support_material_speed: 120
             over_bridge_speed: 40%
             overhang_speed_2: 50
+        - name: 0.20mm BALANCED @COREONEL 0.5HF
+          id: LR8ihk96ecGn0vACFobOXw
+          values:
+            layer_height: 0.2
+            bottom_solid_layers: 4
+            top_solid_layers: 5
+            support_material_contact_distance: 0.2
+            raft_contact_distance: 0.25
+            bridge_acceleration: 1000
+            perimeter_speed: 150
+            small_perimeter_speed: 170
+            external_perimeter_speed: 200
+            infill_speed: 150
+            solid_infill_speed: 150
+            top_solid_infill_speed: 70
+            bridge_speed: 40
+            gap_fill_speed: 70
+            support_material_speed: 80
+            over_bridge_speed: 0
+            overhang_speed_2: 50
+            overhang_speed_3: 70%
+            perimeter_acceleration: 3000
+            external_perimeter_acceleration: 2500
+            infill_acceleration: 5000
+            solid_infill_acceleration: 5000
 # 0.5HF/0.25mm layer
         - name: 0.25mm STRUCTURAL @COREONEL 0.5HF
           id: 0.25mm STRUCTURAL @COREONEL 0.5HF
@@ -620,9 +652,9 @@ variants:
             support_material_contact_distance: 0.25
             raft_contact_distance: 0.25
             bridge_acceleration: 1000
-            perimeter_speed: 70
-            small_perimeter_speed: 50
-            external_perimeter_speed: 50
+            perimeter_speed: 75
+            small_perimeter_speed: 45
+            external_perimeter_speed: 45
             infill_speed: 200
             solid_infill_speed: 110
             top_solid_infill_speed: 70
@@ -632,7 +664,7 @@ variants:
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             overhang_speed_2: 45
         - name: 0.25mm BALANCED @COREONEL 0.5HF
           id: ZYB2W6gUSHiaDihY2ywgPA
@@ -687,9 +719,9 @@ variants:
             top_solid_layers: 4
             support_material_contact_distance: 0.25
             raft_contact_distance: 0.25
-            perimeter_speed: 70
-            small_perimeter_speed: 50
-            external_perimeter_speed: 50
+            perimeter_speed: 75
+            small_perimeter_speed: 45
+            external_perimeter_speed: 45
             infill_speed: 200
             solid_infill_speed: 110
             top_solid_infill_speed: 70
@@ -699,7 +731,7 @@ variants:
             support_material_interface_speed: 50%
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             solid_infill_acceleration: 4000
             overhang_speed_2: 45
         - name: 0.32mm BALANCED @COREONEL 0.5HF
@@ -780,6 +812,7 @@ variants:
           fill_density: 20%
           first_layer_solid_infill_speed: 70
           over_bridge_speed: 0
+          wipe_tower_extra_flow: 200%
         variants:
 # 0.6HF/0.15mm layer
         - name: 0.15mm STRUCTURAL @COREONEL 0.6HF
@@ -789,8 +822,8 @@ variants:
             bottom_solid_layers: 4
             top_solid_layers: 6
             perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             solid_infill_speed: 160
             infill_speed: 100
             top_solid_infill_speed: 70
@@ -799,7 +832,7 @@ variants:
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             bridge_acceleration: 1500
             support_material_contact_distance: 0.22
             extrusion_width: 0.68
@@ -827,9 +860,9 @@ variants:
             infill_extrusion_width: 0.65
             solid_infill_extrusion_width: 0.65
             top_infill_extrusion_width: 0.5
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             solid_infill_speed: 110
             infill_speed: 100
             bridge_speed: 30
@@ -838,7 +871,7 @@ variants:
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
             top_solid_infill_acceleration: 2000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             overhang_speed_2: 30
             overhang_speed_3: 80%
         - name: 0.20mm BALANCED @COREONEL 0.6HF
@@ -908,16 +941,16 @@ variants:
             gap_fill_speed: 70
             top_solid_infill_speed: 60
             support_material_speed: 80
-            perimeter_speed: 70
-            small_perimeter_speed: 50
-            external_perimeter_speed: 50
+            perimeter_speed: 75
+            small_perimeter_speed: 45
+            external_perimeter_speed: 45
             infill_speed: 100
             solid_infill_speed: 90
             bridge_speed: 30
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
             bridge_acceleration: 1500
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             solid_infill_acceleration: 4000
             overhang_speed_2: 30
             overhang_speed_3: 80%
@@ -978,12 +1011,12 @@ variants:
             top_solid_infill_acceleration: 1500
             bridge_acceleration: 1500
             top_solid_infill_speed: 60
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             infill_speed: 120
             bridge_speed: 40
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             solid_infill_acceleration: 4000
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
@@ -1044,9 +1077,9 @@ variants:
             top_solid_layers: 4
             support_material_contact_distance: 0.25
             raft_contact_distance: 0.25
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             infill_speed: 100
             solid_infill_speed: 100
             top_solid_infill_speed: 60
@@ -1057,7 +1090,7 @@ variants:
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             bridge_acceleration: 1500
             over_bridge_speed: 70%
             overhang_speed_2: 35
@@ -1128,9 +1161,9 @@ variants:
             bottom_solid_layers: 3
             top_solid_layers: 4
             bridge_acceleration: 1000
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             infill_speed: 120
             solid_infill_speed: 120
             top_solid_infill_speed: 60
@@ -1138,7 +1171,7 @@ variants:
             support_material_interface_speed: 55%
             gap_fill_speed: 60
             external_perimeter_acceleration: 1500
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
             top_infill_extrusion_width: 0.7
@@ -1173,9 +1206,9 @@ variants:
             bottom_solid_layers: 3
             top_solid_layers: 4
             bridge_acceleration: 1000
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             infill_speed: 100
             solid_infill_speed: 100
             top_solid_infill_speed: 65
@@ -1184,7 +1217,7 @@ variants:
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
             solid_infill_acceleration: 4000
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             top_infill_extrusion_width: 0.75
             overhang_speed_2: 40
         - name: 0.40mm SPEED @COREONEL 0.8HF
@@ -1219,9 +1252,9 @@ variants:
             top_infill_extrusion_width: 0.75
             perimeter_extrusion_width: 1
             external_perimeter_extrusion_width: 1
-            perimeter_speed: 70
-            external_perimeter_speed: 50
-            small_perimeter_speed: 50
+            perimeter_speed: 75
+            external_perimeter_speed: 45
+            small_perimeter_speed: 45
             infill_speed: 75
             solid_infill_speed: 65
             top_solid_infill_speed: 45
@@ -1229,7 +1262,7 @@ variants:
             gap_fill_speed: 60
             external_perimeter_acceleration: 1500
             perimeter_acceleration: 2500
-            infill_acceleration: 6000
+            infill_acceleration: 5000
             solid_infill_acceleration: 4000
             overhang_speed_2: 40
         - name: 0.55mm SPEED @COREONEL 0.8HF
@@ -1254,6 +1287,255 @@ variants:
             perimeter_acceleration: 3000
             solid_infill_acceleration: 5000
             overhang_speed_2: 45
+## HT Hotend
+    - condition: tool.nozzle_high_temp
+  # 0.4 HT
+      id: vS415IsPQuK/bAmm8oxn+w
+      values:
+        elefant_foot_compensation: 0.1
+        gap_fill_speed: 60
+        min_layer_height: 0.15
+        retract_length: 0.8
+        retract_lift: 0.6
+        travel_acceleration: 7000
+        travel_ramping_lift: 0
+      variants:
+      - condition: tool.nozzle_diameter == 0.4
+        id: 1cGeMEUeSyKQKRaDZU+HCg
+        values:
+          layer_height: 0.2
+          bottom_solid_min_thickness: 0.6
+          top_solid_min_thickness: 0.9
+          top_solid_layers: 6
+          bottom_solid_layers: 5
+          first_layer_acceleration: 500
+          travel_acceleration: 4000
+          travel_short_distance_acceleration: 250
+          default_acceleration: 2500
+          fill_pattern: gyroid
+          fill_density: 20%
+          infill_overlap: 25%
+          gcode_resolution: 0.01
+          support_material_bottom_contact_distance: 0.2
+          support_material_threshold: 45
+          raft_contact_distance: 0.2
+          raft_first_layer_density: 90%
+          elefant_foot_compensation: 0.1
+          brim_type: outer_only
+          # output_filename_format: {input_filename_base}_HT0.4_{layer_height}mm_{printing_filament_types}_{printer_model}_{print_time}.gcode
+        variants:
+        - name: 0.20mm High Temperature @COREONEL 0.4HT
+          id: 6U0ang63RKOjy1igvws66w
+          features:
+            high_temp_printhead: true
+          values:
+            perimeter_speed: 35
+            small_perimeter_speed: 30
+            external_perimeter_speed: 30
+            infill_speed: 70
+            solid_infill_speed: 35
+            top_solid_infill_speed: 30
+            support_material_speed: 35
+            support_material_interface_speed: 30
+            bridge_speed: 30
+            over_bridge_speed: 0
+            gap_fill_speed: 30
+            first_layer_speed: 30
+            first_layer_solid_infill_speed: 30
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2000
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 2500
+            infill_acceleration: 2500
+            bridge_acceleration: 1500
+            travel_speed: 300
+            overhang_speed_0: 15
+            overhang_speed_1: 15
+            overhang_speed_2: 25
+            overhang_speed_3: 100%
+            extrusion_width: 0.48
+            first_layer_extrusion_width: 0.5
+            perimeter_extrusion_width: 0.48
+            external_perimeter_extrusion_width: 0.48
+            infill_extrusion_width: 0.48
+            solid_infill_extrusion_width: 0.48
+            top_infill_extrusion_width: 0.42
+            support_material_extrusion_width: 0.4
+            support_material_spacing: 3
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            brim_width: 10
+            brim_separation: 0
+            raft_first_layer_density: 90%
+            bridge_flow_ratio: 0.8
+            travel_speed_z: 12
+        - name: 0.20mm Regular @COREONEL 0.4HT
+          id: g5EByyCXSHKuNhVkPsr/Xw
+          values:
+            perimeter_speed: 70
+            small_perimeter_speed: 70
+            external_perimeter_speed: 70
+            overhang_speed_2: 40
+            overhang_speed_3: 70%
+            infill_speed: 120
+            solid_infill_speed: 110
+            top_solid_infill_speed: 75
+            support_material_speed: 80
+            support_material_interface_speed: 50
+            first_layer_speed: 45
+            first_layer_solid_infill_speed: 70
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2500
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 4000
+            infill_acceleration: 4000
+            bridge_acceleration: 1500
+            default_acceleration: 3000
+            extrusion_width: 0.48
+            first_layer_extrusion_width: 0.5
+            perimeter_extrusion_width: 0.48
+            external_perimeter_extrusion_width: 0.48
+            infill_extrusion_width: 0.48
+            solid_infill_extrusion_width: 0.48
+            top_infill_extrusion_width: 0.42
+            support_material_extrusion_width: 0.4
+            infill_overlap: 20%
+            support_material_spacing: 3
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            brim_width: 0
+            brim_separation: 0
+            elefant_foot_compensation: 0.1
+            bridge_flow_ratio: 1
+            travel_acceleration: 6000
+      - condition: tool.nozzle_diameter == 0.6
+        id: jEpFMTcgRmqCDXuvYDAQ9g
+        values:
+          layer_height: 0.3
+          bottom_solid_min_thickness: 0.7
+          top_solid_min_thickness: 0.7
+          top_solid_layers: 4
+          bottom_solid_layers: 4
+          first_layer_acceleration: 500
+          wipe_tower_acceleration: 0
+          travel_short_distance_acceleration: 250
+          default_acceleration: 2500
+          fill_pattern: gyroid
+          fill_density: 20%
+          infill_overlap: 25%
+          support_material_contact_distance: 0.3
+          support_material_bottom_contact_distance: 0.3
+          support_material_threshold: 45
+          raft_contact_distance: 0.25
+          raft_first_layer_density: 90%
+          gcode_resolution: 0.01
+          brim_type: outer_only
+          wipe_tower_extra_flow: 200%
+          bridge_speed: 30
+          gap_fill_speed: 70
+          infill_anchor: 2.5
+          infill_anchor_max: 20
+          over_bridge_speed: 0
+          overhang_speed_1: 20
+          support_material_interface_spacing: 0.25
+          support_tree_tip_diameter: 1.2
+          travel_speed: 300
+          travel_speed_z: 12
+          # output_filename_format: {input_filename_base}_HT0.6_{layer_height}mm_{printing_filament_types}_{printer_model}_{print_time}.gcode
+        variants:
+        - name: 0.30mm High Temperature @COREONEL 0.6HT
+          id: vwWdTDCFQCK9C2WD5VKBgg
+          features:
+            high_temp_printhead: true
+          values:
+            perimeter_speed: 35
+            small_perimeter_speed: 30
+            external_perimeter_speed: 30
+            infill_speed: 70
+            solid_infill_speed: 35
+            top_solid_infill_speed: 30
+            support_material_speed: 35
+            support_material_interface_speed: 30
+            bridge_speed: 25
+            over_bridge_speed: 0
+            gap_fill_speed: 35
+            first_layer_speed: 30
+            first_layer_solid_infill_speed: 30
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2000
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 2500
+            infill_acceleration: 2500
+            bridge_acceleration: 1500
+            travel_acceleration: 4000
+            travel_speed: 300
+            overhang_speed_0: 15
+            overhang_speed_1: 15
+            overhang_speed_2: 25
+            overhang_speed_3: 90%
+            extrusion_width: 0.65
+            first_layer_extrusion_width: 0.7
+            perimeter_extrusion_width: 0.65
+            external_perimeter_extrusion_width: 0.65
+            infill_extrusion_width: 0.65
+            solid_infill_extrusion_width: 0.65
+            top_infill_extrusion_width: 0.6
+            support_material_extrusion_width: 0.6
+            # Support and Bridge
+            support_material_spacing: 3
+            support_material_interface_spacing: 0.2
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            raft_first_layer_density: 90%
+            brim_width: 10
+            brim_separation: 0
+            elefant_foot_compensation: 0.1
+            bridge_flow_ratio: 0.75
+        - name: 0.30mm Regular @COREONEL 0.6HT
+          id: qcfiILbjSQ+v4bMB1jW5pA
+          values:
+            perimeter_speed: 70
+            small_perimeter_speed: 70
+            external_perimeter_speed: 70
+            overhang_speed_2: 40
+            overhang_speed_3: 70%
+            infill_speed: 120
+            solid_infill_speed: 110
+            top_solid_infill_speed: 75
+            support_material_speed: 80
+            support_material_interface_speed: 50
+            first_layer_speed: 45
+            first_layer_solid_infill_speed: 70
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2500
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 4000
+            infill_acceleration: 4000
+            bridge_acceleration: 1500
+            travel_short_distance_acceleration: 250
+            default_acceleration: 3000
+            extrusion_width: 0.68
+            first_layer_extrusion_width: 0.7
+            perimeter_extrusion_width: 0.68
+            external_perimeter_extrusion_width: 0.68
+            infill_extrusion_width: 0.68
+            solid_infill_extrusion_width: 0.68
+            top_infill_extrusion_width: 0.6
+            support_material_extrusion_width: 0.6
+            infill_overlap: 20%
+            support_material_bottom_contact_distance: 0.3
+            raft_contact_distance: 0.3
+            support_material_spacing: 3
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            brim_width: 0
+            brim_separation: 0
+            raft_first_layer_density: 90%
+            bridge_flow_ratio: 1
 # 0.25 nozzle
     - condition: tool.nozzle_diameter == 0.25
       id: FAmdd7GmR2yjYW3M4XT4wA
@@ -1593,7 +1875,7 @@ variants:
           top_solid_infill_acceleration: 1500
           infill_acceleration: 6000
           infill_speed: 140
-          perimeters: 3
+          perimeters: 2
           top_infill_extrusion_width: 0.4
           overhang_speed_2: 30
           overhang_speed_3: 80%
@@ -1803,6 +2085,7 @@ variants:
         fill_density: 20%
         first_layer_solid_infill_speed: 70
         over_bridge_speed: 0
+        wipe_tower_extra_flow: 200%
       variants:
 # 0.6n/0.15mm layer
       - name: 0.15mm STRUCTURAL @COREONEL 0.6
@@ -1815,7 +2098,7 @@ variants:
         unconditional_inherits:
         - 0.20mm STRUCTURAL @COREONEL 0.6HF
         values:
-          infill_acceleration: 6000
+          infill_acceleration: 5000
           overhang_speed_2: 30
       - name: 0.20mm SPEED @COREONEL 0.6
         id: DrJjl+f9QrSDxliEgk8FsA
@@ -1838,7 +2121,7 @@ variants:
           external_perimeter_speed: 130
           small_perimeter_speed: 130
           solid_infill_speed: 110
-          infill_speed: 110
+          infill_speed: 140
           bridge_speed: 40
           gap_fill_speed: 80
           overhang_speed_2: 30
@@ -1862,7 +2145,7 @@ variants:
           perimeter_speed: 95
           external_perimeter_speed: 75
           small_perimeter_speed: 75
-          infill_speed: 100
+          infill_speed: 140
           solid_infill_speed: 90
           bridge_speed: 40
           external_perimeter_acceleration: 3000
@@ -1885,12 +2168,12 @@ variants:
           gap_fill_speed: 60
           bridge_acceleration: 1500
           top_solid_infill_speed: 60
-          infill_acceleration: 6000
+          infill_acceleration: 5000
           infill_speed: 70
           bridge_speed: 30
           overhang_speed_2: 30
           overhang_speed_3: 80%
-          perimeter_speed: 70
+          perimeter_speed: 75
           support_material_speed: 70
       - name: 0.32mm SPEED @COREONEL 0.6
         id: zi8PosXbS0enzgbSg0JqGg
@@ -1908,7 +2191,7 @@ variants:
           perimeter_speed: 70
           external_perimeter_speed: 70
           small_perimeter_speed: 70
-          infill_speed: 100
+          infill_speed: 120
           bridge_speed: 40
           external_perimeter_acceleration: 3000
           perimeter_acceleration: 5000

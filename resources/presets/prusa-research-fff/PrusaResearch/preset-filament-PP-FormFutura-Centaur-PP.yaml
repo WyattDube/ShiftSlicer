@@ -30,7 +30,7 @@ kind: filament
 id: '*sheets_PP_centaurPP*'
 variants:
 # STANDARD sheet
-- condition: sheet.type != "PP"
+- condition: sheet.type != "pp"
   id: f/nwgSQ0TEKiVMGAxXQ2Sw
   values:
     first_layer_bed_temperature: 85
@@ -45,7 +45,7 @@ variants:
       # first_layer_bed_temperature: 105
       # bed_temperature: 105
 # PP sheet
-- condition: sheet.type == "PP"
+- condition: sheet.type == "pp"
   id: CCeUwWEAQ7+RLVGrUyu2MA
   values:
     first_layer_bed_temperature: 90

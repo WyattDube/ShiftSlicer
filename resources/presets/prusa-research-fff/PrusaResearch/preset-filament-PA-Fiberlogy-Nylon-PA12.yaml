@@ -8,6 +8,7 @@ id: Fiberlogy Nylon PA12
 features:
   $.brand.uuid: 12c3406d-b94f-51c5-a334-dc008cd1bf05
   $.brand.slug: fiberlogy
+  $.type: PA12
 values:
   filament_vendor: Fiberlogy
   first_layer_temperature: 265
@@ -26,6 +27,29 @@ variants:
   values:
     bridge_fan_speed: 20
     max_fan_speed: 12
+- condition: printer.base_model == "XL"
+  id: kQ2jrndiUSGw2OPPhIatbw
+  variants:
+  - condition: tool.nozzle_diameter == 0.25
+    id: zeVKUKT6szI+Z9KGtk5jCg
+    values:
+      pressure_advance_value: 0.09
+  - condition: tool.nozzle_diameter == 0.4
+    id: AiTw7zKboiryvyoDgCJcew
+    values:
+      pressure_advance_value: 0.02
+  - condition: tool.nozzle_diameter == 0.5
+    id: 6YNvUpR2KiDXCOaYOlTi0g
+    values:
+      pressure_advance_value: 0.018
+  - condition: tool.nozzle_diameter == 0.6
+    id: zcnbhvehuJpt4oNbz56/mQ
+    values:
+      pressure_advance_value: 0.012
+  - condition: tool.nozzle_diameter == 0.8
+    id: g5AwV3nfuA4SjJGcdd8p3A
+    values:
+      pressure_advance_value: 0.01
 ---
 kind: filament
 id: '*FiberlogyPA12_MAXVOLSPEED_PA*'

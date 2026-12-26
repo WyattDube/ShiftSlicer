@@ -151,18 +151,36 @@ variants:
           G92 E0
         end_gcode: |-
           {if layer_z < max_print_height}G1 Z{z_offset+min(max_layer_z+1, max_print_height)} F720 ; Move print head up{endif}
-          M104 S0 ; turn off temperature
+          G1 X0 Y210 F7200 ; park
+          {if layer_z < max_print_height}G1 Z{z_offset+min(max_layer_z+49, max_print_height)} F720 ; Move print head further up{endif}
+          {if has_wipe_tower}
+          G1 E-15 F3000
+          {else}
+          G1 E2 F5000
+          G1 E2 F5500
+          G1 E2 F6000
+          G1 E-15 F5800
+          G1 E-20 F5500
+          G1 E10 F3000
+          G1 E-10 F3100
+          G1 E10 F3150
+          G1 E-10 F3250
+          G1 E10 F3300
+          {endif}
+
           M140 S0 ; turn off heatbed
           M107 ; turn off fan
-          G1 X241 Y170 F3600 ; park
-          {if layer_z < max_print_height}G1 Z{z_offset+min(max_layer_z+23, max_print_height)} F300 ; Move print head up{endif}
-          M702 ; unload the current filament
+
+          ; Unload filament
+          M702 C
+
           G4 ; wait
-          M572 S0 ; reset PA
-          M593 X T2 F0 ; disable IS
-          M593 Y T2 F0 ; disable IS
-          M84 X Y E ; disable motors
+          M221 S100 ; reset flow
+          M900 K0 ; reset LA
+          M104 S0 ; turn off temperature
+          M84 ; disable motors
           ; max_layer_z = [max_layer_z]
+        machine_max_acceleration_e: [8000, 8000]
       variants:
       - condition: feeder.single_mode
         id: yMX3P4b0RuKxVBixZVtd+A
@@ -223,7 +241,7 @@ variants:
             M104 S0 ; turn off temperature
             M84 ; disable motors
             ; max_layer_z = [max_layer_z]
-          machine_max_acceleration_e: [8000, 8000]
+          machine_max_acceleration_e: [5000, 5000]
     #MMU3
     - condition: feeder.base_model == "MMU3"
       id: ic2KYKIYQMiM1JKt1WZS+Q
@@ -275,18 +293,36 @@ variants:
           G92 E0
         end_gcode: |-
           {if layer_z < max_print_height}G1 Z{z_offset+min(max_layer_z+1, max_print_height)} F720 ; Move print head up{endif}
-          M104 S0 ; turn off temperature
+          G1 X0 Y210 F7200 ; park
+          {if layer_z < max_print_height}G1 Z{z_offset+min(max_layer_z+49, max_print_height)} F720 ; Move print head further up{endif}
+          {if has_wipe_tower}
+          G1 E-15 F3000
+          {else}
+          G1 E2 F5000
+          G1 E2 F5500
+          G1 E2 F6000
+          G1 E-15 F5800
+          G1 E-20 F5500
+          G1 E10 F3000
+          G1 E-10 F3100
+          G1 E10 F3150
+          G1 E-10 F3250
+          G1 E10 F3300
+          {endif}
+
           M140 S0 ; turn off heatbed
           M107 ; turn off fan
-          G1 X241 Y170 F3600 ; park
-          {if layer_z < max_print_height}G1 Z{z_offset+min(max_layer_z+23, max_print_height)} F300 ; Move print head up{endif}
-          M702 ; unload the current filament
+
+          ; Unload filament
+          M702 C
+
           G4 ; wait
-          M572 S0 ; reset PA
-          M593 X T2 F0 ; disable IS
-          M593 Y T2 F0 ; disable IS
-          M84 X Y E ; disable motors
+          M221 S100 ; reset flow
+          M900 K0 ; reset LA
+          M104 S0 ; turn off temperature
+          M84 ; disable motors
           ; max_layer_z = [max_layer_z]
+        machine_max_acceleration_e: [8000, 8000]
       variants:
       - condition: feeder.single_mode
         id: w6rh6WLBQQGh5oMVZ1w2YQ
@@ -347,7 +383,7 @@ variants:
             M104 S0 ; turn off temperature
             M84 ; disable motors
             ; max_layer_z = [max_layer_z]
-          machine_max_acceleration_e: [8000, 8000]
+          machine_max_acceleration_e: [5000, 5000]
   - condition: printer.model == "MK3"
     name: Original Prusa i3 MK3
     id: qfQfvlJVSuif6K79CZxfLA

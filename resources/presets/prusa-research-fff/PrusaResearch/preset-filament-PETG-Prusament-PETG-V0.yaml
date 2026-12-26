@@ -15,6 +15,14 @@ values:
   filament_spool_weight: 278
   first_layer_temperature: 230
   temperature: 230
+variants:
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: YKRB0DuI5UuOzf0aUSMmQQ
+  variants:
+  - condition: tool.nozzle_high_flow and (tool.nozzle_diameter == 0.4 or tool.nozzle_diameter == 0.5 or tool.nozzle_diameter == 0.6)
+    id: TYvHbzoPgVsNRaeB9dJiEA
+    values:
+      filament_infill_max_speed: 0
 ---
 kind: filament
 # Maximum volumetric speed limits

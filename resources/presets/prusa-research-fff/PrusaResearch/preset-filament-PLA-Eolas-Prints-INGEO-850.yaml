@@ -9,3 +9,4 @@ features:
 values:
   filament_vendor: Eolas Prints
   filament_cost: 25.9
+  filament_infill_max_speed: 0

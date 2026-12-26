@@ -8,7 +8,7 @@ features:
   $.brand.slug: igus
 name: igus® iglidur® i150
 id: igus® iglidur® i150
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and ! (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode)
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and ! (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode) and ! print.high_temp_printhead
 values:
   filament_cost: '66.08'
   filament_vendor: igus
@@ -20,6 +20,7 @@ values:
   temperature: 230
   filament_type: IGLIDUR
   max_fan_speed: 80
+  filament_infill_max_speed: 0
 variants:
 - condition: printer.model=~/(COREONE|COREONEL|COREONEOAK|MK4S|MK3.9S)/
   id: NJuJ3DAuRRmWuMzQ5UpPng

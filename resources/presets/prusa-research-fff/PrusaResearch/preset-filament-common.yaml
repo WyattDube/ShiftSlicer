@@ -10,7 +10,7 @@ variants:
 kind: filament
 inherits:
 - '*mmu specific*'
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and (feeder.base_model!~/.*MMU.*/ or (feeder.base_model=~/.*MMU.*/ and feeder.single_mode))
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and (feeder.base_model!~/.*MMU.*/ or (feeder.base_model=~/.*MMU.*/ and feeder.single_mode)) and ! print.high_temp_printhead
 # condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and feeder.base_model!~/.*MMU.*/
 id: '*common*'
 values:
@@ -189,6 +189,86 @@ variants:
     id: qJER4VHLSSyhKDkiXOn3Ag
     values:
       chamber_minimal_temperature: 50
+      chamber_temperature: 60
+---
+kind: filament
+id: '*chamber_PPS*'
+values:
+  chamber_minimal_temperature: 0
+  chamber_temperature: 0
+variants:
+# C1
+- condition: printer.base_model=="COREONE"
+  id: 1wpVS9IhRHiORst5Hxy5Kg
+  values:
+    chamber_minimal_temperature: 40
+    chamber_temperature: 55
+# C1L
+  variants:
+  - condition: printer.model=="COREONEL"
+    id: dxMGq4ylQDiAhwrL5QlwMQ
+    values:
+      chamber_minimal_temperature: 50
+      chamber_temperature: 60
+---
+kind: filament
+id: '*chamber_PPA*'
+values:
+  chamber_minimal_temperature: 0
+  chamber_temperature: 0
+variants:
+# C1
+- condition: printer.base_model=="COREONE"
+  id: WPZ1BbgvTLCs6u/a++FyQA
+  values:
+    chamber_minimal_temperature: 40
+    chamber_temperature: 55
+# C1L
+  variants:
+  - condition: printer.model=="COREONEL"
+    id: gNTqPtPlT5yzze6lR0SXqg
+    values:
+      chamber_minimal_temperature: 50
+      chamber_temperature: 60
+---
+kind: filament
+id: '*chamber_PEKK*'
+values:
+  chamber_minimal_temperature: 0
+  chamber_temperature: 0
+variants:
+# C1
+- condition: printer.base_model=="COREONE"
+  id: 4ZYa1Yq5SKih5W1D7k10NA
+  values:
+    chamber_minimal_temperature: 45
+    chamber_temperature: 55
+# C1L
+  variants:
+  - condition: printer.model=="COREONEL"
+    id: Wm596nPuT0q8TbAuq/KAgA
+    values:
+      chamber_minimal_temperature: 55
+      chamber_temperature: 60
+---
+kind: filament
+id: '*chamber_PEEK*'
+values:
+  chamber_minimal_temperature: 0
+  chamber_temperature: 0
+variants:
+# C1
+- condition: printer.base_model=="COREONE"
+  id: DdRMVChbT/KG/4BqX4+jRQ
+  values:
+    chamber_minimal_temperature: 45
+    chamber_temperature: 55
+# C1L
+  variants:
+  - condition: printer.model=="COREONEL"
+    id: 9SF8v+/QRfuxVvkNSzxG6A
+    values:
+      chamber_minimal_temperature: 55
       chamber_temperature: 60
 ---
 kind: filament

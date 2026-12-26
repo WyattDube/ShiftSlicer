@@ -71,7 +71,7 @@ variants:
     bridge_fan_speed: 40
     filament_purge_multiplier: 100%
     fan_below_layer_time: 25
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # C1 0.25
@@ -181,7 +181,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 9
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
@@ -285,7 +285,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 9
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
@@ -380,11 +380,11 @@ variants:
   id: CyWAFD1XQwCRsbWnHui2oA
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
+    idle_temperature: 70
     min_print_speed: 15
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4 0.25
@@ -493,7 +493,7 @@ variants:
     overhang_fan_speed_1: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4S 0.25

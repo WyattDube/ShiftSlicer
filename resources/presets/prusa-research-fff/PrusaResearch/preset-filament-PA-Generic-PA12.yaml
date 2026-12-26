@@ -1,0 +1,10 @@
+kind: filament
+inherits:
+- '*PA*'
+name: Generic PA12
+id: Generic PA12
+features:
+  generic: true
+  $.type: PA12
+values:
+  filament_vendor: Generic

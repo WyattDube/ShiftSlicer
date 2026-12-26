@@ -1,0 +1,58 @@
+kind: filament
+inherits:
+- '*FLEX*'
+name: Würth TPU 65D
+id: Würth TPU 65D
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter == 0.4 and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and ! print.high_temp_printhead
+values:
+  bed_temperature: 50
+  bridge_fan_speed: 80
+  cooling: true
+  disable_fan_first_layers: 5
+  extrusion_multiplier: 1.08
+  fan_always_on: true
+  filament_cost: 0
+  filament_density: 1.19
+  filament_max_volumetric_speed: 3
+  filament_spool_weight: 260
+  filament_vendor: Würth
+  first_layer_bed_temperature: 50
+  first_layer_temperature: 250
+  full_fan_speed_layer: 5
+  max_fan_speed: 70
+  min_fan_speed: 30
+  min_print_speed: 15
+  retract_length: 2
+  retract_lift: 0
+  temperature: 250
+  wipe: false
+variants:
+## CORE One
+- condition: printer.base_model == "COREONE"
+  id: 4P4yRnOLwSFUfnVYCicVqw
+  values:
+    bridge_fan_speed: 70
+## XL
+- condition: printer.model == "XL"
+  id: 8T6YdN9uWh9kgdZR8ydz2g
+  values:
+    filament_max_volumetric_speed: 2.5
+    filament_multitool_ramming_flow: 2.5
+    retract_length: 2
+    retract_length_toolchange: 2
+## XL+
+- condition: printer.model == "XLP"
+  id: zvufekW7Tg+4peyP2KZ8QA
+  values:
+    bridge_fan_speed: 65
+    filament_max_volumetric_speed: 2.5
+    filament_multitool_ramming_flow: 2.5
+    max_fan_speed: 65
+    retract_length: 2
+    retract_length_toolchange: 2
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: HKjGSmwZT/C1o4l5dofOnA
+  values:
+    bridge_fan_speed: 60
+    max_fan_speed: 65

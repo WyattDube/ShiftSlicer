@@ -237,8 +237,8 @@ variants:
     # MK4S HF0.4
     - condition: tool.nozzle_high_flow
       id: tLRomcv2Rm+ivk5PmR6x8g
-      slowdown_below_layer_time: 4
       values:
+        slowdown_below_layer_time: 4
         filament_max_volumetric_speed: 25
   # MK4S 0.5
   - condition: tool.nozzle_diameter == 0.5

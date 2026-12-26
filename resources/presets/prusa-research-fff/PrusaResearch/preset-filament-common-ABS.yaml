@@ -76,11 +76,27 @@ variants:
     overhang_fan_speed_3: 0
     fan_below_layer_time: 30
     start_filament_gcode: ; Filament g-code
+    retract_length_toolchange: 0.8
     filament_multitool_ramming: 1
     filament_multitool_ramming_flow: 30
     filament_multitool_ramming_volume: 18
     filament_minimal_purge_on_wipe_tower: 10
   variants:
+  # C1 INDX 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    name: '*ABS* @COREONEINDX 0.25'
+    id: RwfkklTGRiqZIfNbEztJ+g
+    values:
+      first_layer_temperature: 255
+      temperature: 255
+      filament_max_volumetric_speed: 10
+      filament_minimal_purge_on_wipe_tower: 10
+      filament_flush_volume: 10
+      filament_multitool_ramming_volume: 10
+      filament_multitool_ramming_flow: 10
+      slowdown_below_layer_time: 15
+      pressure_advance_value: 0.06
+      filament_infill_max_crossing_speed: 140
   # C1 INDX 0.4
   - condition: tool.nozzle_diameter == 0.4
     name: '*ABS* @COREONEINDX 0.4'
@@ -99,8 +115,56 @@ variants:
         filament_max_volumetric_speed: 25
         pressure_advance_value: 0.02
         filament_infill_max_crossing_speed: 140
-        temperature: 260
-        first_layer_temperature: 260
+  # C1 INDX 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    name: '*ABS* @COREONEINDX 0.6'
+    id: j9kGfHlnTEScPxiGERcTFQ
+    values:
+      filament_max_volumetric_speed: 15
+      slowdown_below_layer_time: 20
+      pressure_advance_value: 0.016
+      retract_restart_extra_toolchange: 0.04
+      # filament_infill_max_crossing_speed: 140
+      # filament_minimal_purge_on_wipe_tower: 15
+      # filament_flush_volume: 14
+      # filament_multitool_ramming_volume: 18
+      # filament_multitool_ramming_flow: 20
+    variants:
+    # C1 INDX HF0.6
+    - condition: tool.nozzle_high_flow
+      name: '*ABS* @COREONEINDX HF0.6'
+      id: MP5qHEdkS2GKwWwXqCqbWg
+      values:
+        filament_max_volumetric_speed: 34
+        filament_minimal_purge_on_wipe_tower: 15
+        filament_flush_volume: 14
+        filament_multitool_ramming_volume: 18
+        filament_multitool_ramming_flow: 35
+  # C1 INDX 0.8
+  - condition: tool.nozzle_diameter == 0.8
+    name: '*ABS* @COREONEINDX 0.8'
+    id: MtSRSG8RR96k8i1Zu0bm7A
+    values:
+      filament_max_volumetric_speed: 18
+      slowdown_below_layer_time: 25
+      pressure_advance_value: 0.014
+      retract_restart_extra_toolchange: 0.05
+      # filament_infill_max_crossing_speed: 140
+      # filament_minimal_purge_on_wipe_tower: 25
+      # filament_flush_volume: 18
+      # filament_multitool_ramming_volume: 18
+      # filament_multitool_ramming_flow: 25
+    variants:
+    # C1 INDX HF0.8
+    - condition: tool.nozzle_high_flow
+      name: '*ABS* @COREONEINDX HF0.8'
+      id: tNdLQVFbRq21OjfzXxKzAg
+      values:
+        filament_max_volumetric_speed: 40
+        filament_minimal_purge_on_wipe_tower: 25
+        filament_flush_volume: 18
+        filament_multitool_ramming_volume: 18
+        filament_multitool_ramming_flow: 40
 # C1
 - condition: printer.base_model == "COREONE"
   id: yo/MZfPmS2+prbp4l4VqzA
@@ -261,7 +325,7 @@ variants:
     values:
       filament_max_volumetric_speed: 15
       slowdown_below_layer_time: 20
-      pressure_advance_value: 0.05
+      pressure_advance_value: 0.02
       filament_infill_max_crossing_speed: 140
     variants:
     # XL HF0.4
@@ -374,7 +438,7 @@ variants:
     values:
       filament_max_volumetric_speed: 15
       slowdown_below_layer_time: 20
-      pressure_advance_value: 0.05
+      pressure_advance_value: 0.02
       filament_infill_max_crossing_speed: 140
     variants:
     # XL+ HF0.4
@@ -445,12 +509,12 @@ variants:
   id: GdZzni8pSVavIj6hFodOWw
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
+    idle_temperature: 100
     min_print_speed: 15
     bridge_fan_speed: 25
     filament_purge_multiplier: 100%
     fan_below_layer_time: 30
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
   variants:
   # MK4 0.25
   - condition: tool.nozzle_diameter == 0.25
@@ -564,7 +628,7 @@ variants:
     # overhang_fan_speed_1: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 30
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
   variants:
   # MK4S 0.25
   - condition: tool.nozzle_diameter == 0.25

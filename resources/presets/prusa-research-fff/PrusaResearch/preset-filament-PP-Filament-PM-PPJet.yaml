@@ -48,7 +48,7 @@ kind: filament
 id: '*sheets_PP_ppjet*'
 variants:
 # STANDARD sheet
-- condition: sheet.type != "PP"
+- condition: sheet.type != "pp"
   id: 6DfWXi/cRm61388XmyE8fA
   values:
     first_layer_bed_temperature: 100
@@ -63,7 +63,7 @@ variants:
       # first_layer_bed_temperature: 105
       # bed_temperature: 105
 # PP sheet
-- condition: sheet.type == "PP"
+- condition: sheet.type == "pp"
   id: SYXf/e4ISumtRxkHytV6kg
   values:
     first_layer_bed_temperature: 100

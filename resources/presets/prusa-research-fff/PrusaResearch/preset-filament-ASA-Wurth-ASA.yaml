@@ -1,0 +1,126 @@
+kind: filament
+inherits:
+- '*ASA*'
+name: Würth ASA
+id: Würth ASA
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter == 0.4 and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and ! print.high_temp_printhead
+values:
+  bed_temperature: 110
+  bridge_fan_speed: 30
+  cooling: true
+  disable_fan_first_layers: 4
+  fan_always_on: true
+  filament_colour: '#FFF2EC'
+  filament_cost: 0
+  filament_density: 1.05
+  filament_spool_weight: 260
+  filament_type: ASA
+  filament_vendor: Würth
+  first_layer_bed_temperature: 100
+  first_layer_temperature: 260
+  max_fan_speed: 20
+  min_fan_speed: 20
+  min_print_speed: 15
+  slowdown_below_layer_time: 10
+  temperature: 260
+variants:
+## CORE One
+- condition: printer.base_model == "COREONE"
+  id: U04+bajkoSOeN0bGGUqq4w
+  values:
+    bridge_fan_speed: 25
+    enable_dynamic_fan_speeds: true
+    fan_below_layer_time: 20
+    first_layer_bed_temperature: 110
+    max_fan_speed: 25
+    overhang_fan_speed_0: 25
+  variants:
+  # CORE One 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: le+G4ejBjkJiTt8eaGohqw
+    variants:
+    # CORE One HF0.4
+    - condition: tool.nozzle_high_flow
+      id: 2rNvxdb7sL9epRoTx/JBdw
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 265
+        temperature: 265
+## XL
+- condition: printer.model == "XL"
+  id: G4XDdg10uS0O3+aLI0LPcA
+  values:
+    bed_temperature: 105
+    slowdown_below_layer_time: 15
+  variants:
+  # XL 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: CGegWPwvuQJXA+mHs7rjIQ
+    variants:
+    # XL HF0.4
+    - condition: tool.nozzle_high_flow
+      id: i1h93UEZHYgxZ7wz8QOIhQ
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 265
+        temperature: 265
+## XL+
+- condition: printer.model == "XLP"
+  id: +L7iuKqzETYwjulRbjdTJg
+  values:
+    bed_temperature: 105
+    bridge_fan_speed: 20
+    max_fan_speed: 15
+    min_fan_speed: 15
+  variants:
+  # XL+ 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: fHT1bBFUe6uFVS7XgHhvIw
+    variants:
+    # XL+ HF0.4
+    - condition: tool.nozzle_high_flow
+      id: W84rE3ecRDu3EuieZWv5wg
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 265
+        temperature: 265
+## MK4
+- condition: printer.model=~/(MK4|MK3.9)/
+  id: EVekcIVlQzEnvJZCynqfoA
+  values:
+    first_layer_bed_temperature: 105
+    slowdown_below_layer_time: 15
+  variants:
+  # MK4 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: 4GVbFV+YRxPBml7oPzyCqw
+    variants:
+    # MK4 HF0.4
+    - condition: tool.nozzle_high_flow
+      id: m7S6YTZkBA0fpPR/T6l5ig
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 265
+        max_fan_speed: 15
+        temperature: 265
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: 2sHHFZ50j0VW0QkNWzSguA
+  values:
+    bridge_fan_speed: 20
+    first_layer_bed_temperature: 105
+    max_fan_speed: 12
+    min_fan_speed: 12
+  variants:
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: FjT7+hT9Nh4wVrW5BhjOug
+    variants:
+    # MK4S HF0.4
+    - condition: tool.nozzle_high_flow
+      id: nLttuzxDZGQLj5bxIWYjkA
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 265
+        slowdown_below_layer_time: 15
+        temperature: 265

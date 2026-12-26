@@ -3,7 +3,7 @@ inherits:
 - '*common*'
 - '*PET*'
 name: Prusament PETG
-condition: printer.base_model=~/(COREONE|COREONE_INDX|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/
+condition: printer.base_model=~/(COREONE|COREONE_INDX|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and ! print.high_temp_printhead
 id: Prusament PETG
 features:
   $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
@@ -18,8 +18,6 @@ variants:
 - condition: printer.base_model == "COREONE"
   id: 2rldOb0PR2SeBK71w4U5ZQ
   values:
-    chamber_minimal_temperature: 0
-    chamber_temperature: 35
     enable_dynamic_fan_speeds: 1
     bed_temperature: 85
     idle_temperature: 130
@@ -33,7 +31,7 @@ variants:
     overhang_fan_speed_3: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 25
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # C1 0.25
@@ -71,6 +69,7 @@ variants:
         pressure_advance_value: 0.047
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # C1 0.5
   - condition: tool.nozzle_diameter == 0.5
     id: j7Xun3RzT/OxrkvSGYex8w
@@ -89,6 +88,7 @@ variants:
         filament_infill_max_crossing_speed: 120
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # C1 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: P8hVpLfyThG/gFfdqGxutg
@@ -108,6 +108,7 @@ variants:
         pressure_advance_value: 0.033
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # C1 0.8
   - condition: tool.nozzle_diameter == 0.8
     id: +BA75hr+RX6+Qi12o/8/CA
@@ -133,19 +134,9 @@ variants:
     start_filament_gcode: ; Filament g-code
     first_layer_temperature: 255
     temperature: 250
-    chamber_minimal_temperature: 0
-    chamber_temperature: 35
     enable_dynamic_fan_speeds: 1
     bed_temperature: 90
-    min_fan_speed: 30
-    max_fan_speed: 60
-    bridge_fan_speed: 60
-    overhang_fan_speed_0: 60
-    overhang_fan_speed_1: 60
-    overhang_fan_speed_2: 40
-    overhang_fan_speed_3: 0
     filament_purge_multiplier: 100%
-    fan_below_layer_time: 25
     filament_infill_max_speed: 200
     min_print_speed: 20
     filament_loading_speed: 0
@@ -162,11 +153,19 @@ variants:
     retract_length_toolchange: 1.6
     retract_length: 1.6
     filament_infill_max_crossing_speed: 110
-    filament_multitool_ramming: 1
-    filament_multitool_ramming_flow: 30
-    filament_multitool_ramming_volume: 18
-    filament_minimal_purge_on_wipe_tower: 10
   variants:
+  # C1 INDX 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    name: Prusament PETG @COREONEINDX 0.25
+    id: c8x/3NcBQ6mY0EUZ4+/21A
+    values:
+      first_layer_temperature: 250
+      temperature: 245
+      filament_max_volumetric_speed: 8
+      pressure_advance_value: 0.17
+      filament_infill_max_crossing_speed: 110
+      retract_length: 1
+      filament_infill_max_speed: 0
   # C1 INDX 0.4
   - condition: tool.nozzle_diameter == 0.4
     name: Prusament PETG @COREONEINDX 0.4
@@ -182,6 +181,39 @@ variants:
       values:
         filament_max_volumetric_speed: 20
         pressure_advance_value: 0.058
+  # C1 INDX 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    name: Prusament PETG @COREONEINDX 0.6
+    id: sCKHKUoTR3mboYPEfhKyKg
+    values:
+      filament_max_volumetric_speed: 15
+      slowdown_below_layer_time: 15
+      pressure_advance_value: 0.033
+    variants:
+    # C1 INDX HF0.6
+    - condition: tool.nozzle_high_flow
+      name: Prusament PETG @COREONEINDX HF0.6
+      id: SfZyhDscSCaWwgS8jU8d8g
+      values:
+        filament_max_volumetric_speed: 38
+  # C1 INDX 0.8
+  - condition: tool.nozzle_diameter == 0.8
+    name: Prusament PETG @COREONEINDX 0.8
+    id: GrW1UvVUSl+fYcUo5ceF8w
+    values:
+      first_layer_temperature: 255
+      temperature: 255
+      filament_max_volumetric_speed: 22
+      slowdown_below_layer_time: 20
+      pressure_advance_value: 0.023
+      filament_infill_max_speed: 0
+    variants:
+    # C1 INDX HF0.8
+    - condition: tool.nozzle_high_flow
+      name: Prusament PETG @COREONEINDX HF0.8
+      id: r8HEKLXqQFOt59WUvawayw
+      values:
+        filament_max_volumetric_speed: 40
   # END
   - name: '*quit*'
 ## XL
@@ -200,7 +232,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 9
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
@@ -237,6 +269,7 @@ variants:
         pressure_advance_value: 0.047
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # XL 0.5
   - condition: tool.nozzle_diameter == 0.5
     id: ekoA03hDSHmriOZfiruLVg
@@ -255,6 +288,7 @@ variants:
         filament_infill_max_crossing_speed: 120
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # XL 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: ReyFX+htRTGaPEh4ymFeqw
@@ -273,6 +307,7 @@ variants:
         pressure_advance_value: 0.033
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # XL 0.8
   - condition: tool.nozzle_diameter == 0.8
     id: rf/gotbZTeCFDXPF+1DXEg
@@ -303,7 +338,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 7
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     min_fan_speed: 25
     max_fan_speed: 50
@@ -343,10 +378,11 @@ variants:
     - condition: tool.nozzle_high_flow
       id: Nlg2l5xbSmiYYJHlkqGgSA
       values:
-        filament_max_volumetric_speed: 24
+        filament_max_volumetric_speed: 22
         pressure_advance_value: 0.047
-        first_layer_temperature: 255
-        temperature: 255
+        first_layer_temperature: 260
+        temperature: 260
+        filament_infill_max_speed: 200
   # XL+ 0.5
   - condition: tool.nozzle_diameter == 0.5
     id: NNoUvfAHQkKVg80PfFF7fQ
@@ -365,6 +401,7 @@ variants:
         filament_infill_max_crossing_speed: 120
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # XL+ 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: WXkddrP4RleW04Nn2yo4xA
@@ -383,6 +420,7 @@ variants:
         pressure_advance_value: 0.033
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # XL+ 0.8
   - condition: tool.nozzle_diameter == 0.8
     id: TBZuV01DSbiQX9Ca6kSlZQ
@@ -400,18 +438,18 @@ variants:
         first_layer_temperature: 260
         temperature: 260
 ## MK4
-- condition: printer.base_model == "MK4"
+- condition: printer.model=~/(MK4|MK3.9)/
   id: iXB27dhTT2uRUiW6ZfYRTA
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
-    max_fan_speed: 55
+    idle_temperature: 70
+    max_fan_speed: 60
     min_fan_speed: 30
     min_print_speed: 15
     bridge_fan_speed: 50
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4 0.25
@@ -449,6 +487,7 @@ variants:
         pressure_advance_value: 0.047
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # MK4 0.5
   - condition: tool.nozzle_diameter == 0.5
     id: SQsVCU2BQa2yMmkDjNS0Bw
@@ -467,6 +506,7 @@ variants:
         filament_infill_max_crossing_speed: 120
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # MK4 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: CLWuiZYQTISFgwsWRLw6RA
@@ -486,6 +526,7 @@ variants:
         pressure_advance_value: 0.033
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # MK4 0.8
   - condition: tool.nozzle_diameter == 0.8
     id: KKMzHCp8QxyFPY+kjC3A4g
@@ -504,7 +545,7 @@ variants:
         first_layer_temperature: 260
         temperature: 260
 ## MK4S
-- condition: printer.base_model == "MK4S"
+- condition: printer.model=~/(MK4S|MK3.9S)/
   id: MXWhbnpBQw+Zn4UJ7qlofA
   values:
     enable_dynamic_fan_speeds: 1
@@ -517,7 +558,7 @@ variants:
     overhang_fan_speed_1: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4S 0.25
@@ -555,6 +596,7 @@ variants:
         pressure_advance_value: 0.047
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # MK4S 0.5
   - condition: tool.nozzle_diameter == 0.5
     id: HrlfrfoPQxqzI8mD1F0GAQ
@@ -573,6 +615,7 @@ variants:
         filament_infill_max_crossing_speed: 120
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # MK4S 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: NscqxULbR5uom2uXcqLXAg
@@ -593,6 +636,7 @@ variants:
         pressure_advance_value: 0.033
         first_layer_temperature: 255
         temperature: 255
+        filament_infill_max_speed: 200
   # MK4S 0.8
   - condition: tool.nozzle_diameter == 0.8
     id: 0V92NdVKSrSe3E1BN8DeNw

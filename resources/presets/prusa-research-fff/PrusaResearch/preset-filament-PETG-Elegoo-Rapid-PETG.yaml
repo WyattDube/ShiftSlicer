@@ -34,6 +34,7 @@ variants:
     values:
       filament_max_volumetric_speed: 14
       filament_infill_max_crossing_speed: 200
+      filament_infill_max_speed: 0
     variants:
     # HF0.4
     - condition: tool.nozzle_high_flow
@@ -46,6 +47,7 @@ variants:
     id: Qnh1Kt75QMyhOv3wE05C0Q
     values:
       filament_max_volumetric_speed: 14
+      filament_infill_max_speed: 0
     variants:
     # HF0.5
     - condition: tool.nozzle_high_flow

@@ -5,11 +5,12 @@ inherits:
 - '*fiberlogypacf_MAXVOLSPEED_PACF*'
 name: Fiberlogy Nylon PA12+CF15
 # No MINI
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5)/ and tool.nozzle_diameter >= 0.4 and feeder.base_model!~/.*MMU.*/
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5)/ and tool.nozzle_diameter >= 0.4 and feeder.base_model!~/.*MMU.*/ and ! print.high_temp_printhead
 id: Fiberlogy Nylon PA12+CF15
 features:
   $.brand.uuid: 12c3406d-b94f-51c5-a334-dc008cd1bf05
   $.brand.slug: fiberlogy
+  $.type: PA12
 values:
   filament_vendor: Fiberlogy
   first_layer_temperature: 265
@@ -22,6 +23,28 @@ values:
   max_fan_speed: 15
   disable_fan_first_layers: 5
   fan_below_layer_time: 20
+variants:
+- condition: printer.base_model == "XL"
+  id: rxSaiZsVNr1+gaHeMqwsYw
+  values:
+    idle_temperature: 100
+  variants:
+  - condition: tool.nozzle_diameter == 0.4
+    id: MBAjGd3X4c/U6sddovt/7A
+    values:
+      pressure_advance_value: 0.02
+  - condition: tool.nozzle_diameter == 0.5
+    id: gAmiY+Tkv6Sg9fcIDpVsaQ
+    values:
+      pressure_advance_value: 0.018
+  - condition: tool.nozzle_diameter == 0.6 and ! tool.nozzle_high_flow
+    id: 0SAFTUdzSNbpcq+cQu9TMA
+    values:
+      pressure_advance_value: 0.012
+  - condition: tool.nozzle_diameter == 0.8 and ! tool.nozzle_high_flow
+    id: k/kjq4rSXIPBi10hG42AOw
+    values:
+      pressure_advance_value: 0.01
 ---
 kind: filament
 id: '*sheets_PACF_fiberlogypacf*'

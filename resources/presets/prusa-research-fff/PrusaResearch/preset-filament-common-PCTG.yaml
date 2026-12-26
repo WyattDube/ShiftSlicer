@@ -5,7 +5,7 @@ inherits:
 - '*chamber_PET*'
 features:
   $.type: PCTG
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and ! ((printer.supports_mmu2s or printer.supports_mmu3_8bit) and ! feeder.single_mode)
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and ! ((printer.supports_mmu2s or printer.supports_mmu3_8bit) and ! feeder.single_mode) and ! print.high_temp_printhead
 id: '*PCTG*'
 values:
   bed_temperature: 90
@@ -77,7 +77,7 @@ variants:
     overhang_fan_speed_3: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 25
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # C1 0.25
@@ -116,6 +116,7 @@ variants:
         filament_max_volumetric_speed: 21
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.047
+        filament_infill_max_speed: 200
   # C1 0.5
   - condition: tool.nozzle_diameter == 0.5
     name: '*PCTG* @COREONE 0.5'
@@ -135,6 +136,7 @@ variants:
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.042
         filament_infill_max_crossing_speed: 120
+        filament_infill_max_speed: 200
   # C1 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: '*PCTG* @COREONE 0.6'
@@ -156,6 +158,7 @@ variants:
         pressure_advance: enabled
         pressure_advance_value: 0.033
         filament_infill_max_crossing_speed: 140
+        filament_infill_max_speed: 200
   # C1 0.8
   - condition: tool.nozzle_diameter == 0.8
     name: '*PCTG* @COREONE 0.8'
@@ -191,7 +194,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 9
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
@@ -229,6 +232,7 @@ variants:
       values:
         filament_max_volumetric_speed: 24
         pressure_advance_value: 0.047
+        filament_infill_max_speed: 200
   # XL 0.5
   - condition: tool.nozzle_diameter == 0.5
     name: '*PCTG* @XL 0.5'
@@ -247,6 +251,7 @@ variants:
         filament_max_volumetric_speed: 24
         pressure_advance_value: 0.042
         filament_infill_max_crossing_speed: 120
+        filament_infill_max_speed: 200
   # XL 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: '*PCTG* @XL 0.6'
@@ -265,6 +270,7 @@ variants:
         filament_max_volumetric_speed: 27
         pressure_advance_value: 0.033
         filament_infill_max_crossing_speed: 140
+        filament_infill_max_speed: 200
   # XL 0.8
   - condition: tool.nozzle_diameter == 0.8
     name: '*PCTG* @XL 0.8'
@@ -298,7 +304,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 9
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     max_fan_speed: 50
     min_fan_speed: 20
@@ -341,6 +347,7 @@ variants:
       values:
         filament_max_volumetric_speed: 24
         pressure_advance_value: 0.047
+        filament_infill_max_speed: 200
   # XL+ 0.5
   - condition: tool.nozzle_diameter == 0.5
     name: '*PCTG* @XL+ 0.5'
@@ -359,6 +366,7 @@ variants:
         filament_max_volumetric_speed: 24
         pressure_advance_value: 0.042
         filament_infill_max_crossing_speed: 120
+        filament_infill_max_speed: 200
   # XL+ 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: '*PCTG* @XL+ 0.6'
@@ -377,6 +385,7 @@ variants:
         filament_max_volumetric_speed: 27
         pressure_advance_value: 0.033
         filament_infill_max_crossing_speed: 140
+        filament_infill_max_speed: 200
   # XL+ 0.8
   - condition: tool.nozzle_diameter == 0.8
     name: '*PCTG* @XL+ 0.8'
@@ -398,11 +407,11 @@ variants:
   id: CR6csTjrRpudqwSwSNxpjg
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
+    idle_temperature: 70
     min_print_speed: 15
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4 0.25
@@ -441,6 +450,7 @@ variants:
         filament_max_volumetric_speed: 21
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.047
+        filament_infill_max_speed: 200
   # MK4 0.5
   - condition: tool.nozzle_diameter == 0.5
     name: '*PCTG* @MK4 0.5'
@@ -460,6 +470,7 @@ variants:
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.042
         filament_infill_max_crossing_speed: 120
+        filament_infill_max_speed: 200
   # MK4 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: '*PCTG* @MK4 0.6'
@@ -480,6 +491,7 @@ variants:
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.033
         filament_infill_max_crossing_speed: 140
+        filament_infill_max_speed: 200
   # MK4 0.8
   - condition: tool.nozzle_diameter == 0.8
     name: '*PCTG* @MK4 0.8'
@@ -512,7 +524,7 @@ variants:
     overhang_fan_speed_1: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4S 0.25
@@ -552,6 +564,7 @@ variants:
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.047
         first_layer_temperature: 250
+        filament_infill_max_speed: 200
   # MK4S 0.5
   - condition: tool.nozzle_diameter == 0.5
     name: '*PCTG* @MK4S 0.5'
@@ -571,6 +584,7 @@ variants:
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.042
         filament_infill_max_crossing_speed: 120
+        filament_infill_max_speed: 200
   # MK4S 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: '*PCTG* @MK4S 0.6'
@@ -591,6 +605,7 @@ variants:
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
         pressure_advance_value: 0.033
         filament_infill_max_crossing_speed: 140
+        filament_infill_max_speed: 200
   # MK4S 0.8
   - condition: tool.nozzle_diameter == 0.8
     name: '*PCTG* @MK4S 0.8'
@@ -714,6 +729,9 @@ variants:
     bed_temperature: 85
     idle_temperature:
     retract_lift:
+    retract_length:
+    retract_before_wipe:
+    wipe:
     travel_max_lift: 1.5
     travel_ramping_lift: 0
     travel_slope: 1

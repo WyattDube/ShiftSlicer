@@ -5,7 +5,7 @@ inherits:
 - '*UltrafusePETCF15_MAXVOLSPEED*'
 name: Forward AM Ultrafuse PET-CF15
 # 0.6 nozzle and bigger
-condition: tool.nozzle_diameter >= 0.6 and feeder.base_model!~/.*MMU.*/
+condition: tool.nozzle_diameter >= 0.6 and feeder.base_model!~/.*MMU.*/ and ! print.high_temp_printhead and printer.base_model != "COREONE_INDX"
 id: Forward AM Ultrafuse PET-CF15
 features:
   $.brand.uuid: 0d5d4a94-c898-5b83-9be9-90037a821e23
