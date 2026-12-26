@@ -25,6 +25,7 @@
 #include "boost/nowide/fstream.hpp"
 
 #include <algorithm>
+#include <thread>
 
 using namespace Slic3r::Biz;
 
@@ -362,6 +363,20 @@ void appconfig_config_init_fn(Domain::ConfigDefinitions& defs)
     def->min = 8;
     def->max = 18;
     def->init_fn = []() { return Domain::ConfigValue{11}; };
+
+    def = defs.add("slicing_threads", typeid(int));
+    def->location = Domain::AppConfigLocation{};
+    def->gui_type = GUIType::spinbox;
+    def->label = L("Slicing threads");
+    def->tooltip =
+        L("Maximum number of processor threads used for slicing. "
+          "Set zero to use all threads of the processor.\n"
+          "Note: The number of threads will be applied on the next application start.");
+    def->category = Domain::ConfigItemDef::Category::AppConfig_General;
+    def->option_group = Domain::ConfigItemDef::OptionGroup::AppConfig_General_Application;
+    def->min = 0;
+    def->max = static_cast<int>(std::max(1u, std::thread::hardware_concurrency()));
+    def->init_fn = []() { return Domain::ConfigValue{0}; };
 
 #ifdef SLIC3R_HAS_WEBKIT
     def           = defs.add("enable_prusa_account", typeid(bool));

@@ -119,6 +119,13 @@ int main(int argc, char** argv)
 
     auto& app_services{Slic3r::App::AppServices::instance()};
     app_services.set_app_config(Slic3r::App::AppConfig::create_app_config());
+
+    // The command line takes precedence over the preferences.
+    if (const int slicing_threads{app_services.app_config_interactor().get<int>("slicing_threads")};
+        !init_params.misc.threads.has_value() && slicing_threads > 0)
+    {
+        Slic3r::thread_count = static_cast<std::size_t>(slicing_threads);
+    }
     Slic3r::Biz::Network::HttpFactory::instance().set_create_fn(
         Slic3r::Biz::Network::HttpCurl::creator(
             [&store = app_services.server_trust_store()](const std::string& url)
