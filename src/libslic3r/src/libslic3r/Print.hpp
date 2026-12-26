@@ -758,6 +758,8 @@ private:
     std::vector<unsigned> m_extruder_candidates;
     Domain::Vec3d m_shrinkage_compensation{Domain::Vec3d::Ones()};
     std::unique_ptr<Biz::Slicing::PrePreview> m_pre_preview;
+    // Whether the receiver of m_on_fdm_result holds a result, false after it was cleared.
+    bool m_fdm_result_shown{false};
     bool m_invalid{false};
 };
 

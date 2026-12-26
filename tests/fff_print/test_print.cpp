@@ -1060,6 +1060,113 @@ TEST_CASE("Object labels follow the objects between exports", "[LabelObjects]")
     }
 }
 
+namespace {
+
+enum class ShownResult
+{
+    Cleared,
+    Preview,
+    GCode
+};
+
+struct ShownResultsFixture
+{
+    std::vector<ShownResult> shown;
+    Print print{
+        [this](Biz::libpgcode::ProcessorResult&& result)
+        {
+            if (result.const_moves()->empty()) {
+                shown.push_back(ShownResult::Cleared);
+            } else if (std::holds_alternative<Domain::FullPrintStatistics>(result.print_statistics)) {
+                shown.push_back(ShownResult::GCode);
+            } else {
+                shown.push_back(ShownResult::Preview);
+            }
+        },
+        [](const Biz::Slicing::OptWipeTowerGeometry&) {},
+        [](Biz::Slicing::GeneratedSupportPointsSnapshot&&) {}
+    };
+    TestConfig config;
+    Domain::Model model;
+    ThumbnailGenerator thumbnail_generator;
+
+    ShownResultsFixture()
+    {
+        Slic3r::Test::init_print({TestMesh::cube_20x20x20}, print, model, config);
+        slice();
+    }
+
+    void slice(const std::optional<Biz::Slicing::SliceUntilStep>& until = std::nullopt)
+    {
+        shown.clear();
+        print.slice(SlicingId{0, 0}, thumbnail_generator, until);
+    }
+};
+
+} // namespace
+
+TEST_CASE_METHOD(ShownResultsFixture, "Preview is skipped when only G-code changes", "[PrePreview]")
+{
+    REQUIRE(shown == std::vector{ShownResult::Preview, ShownResult::GCode});
+
+    config.printer.items.opt("silent_mode").set<bool>(false);
+    shown.clear();
+    update(print, model, config);
+    CHECK(shown.empty());
+    slice();
+    CHECK(shown == std::vector{ShownResult::GCode});
+}
+
+TEST_CASE_METHOD(ShownResultsFixture, "Preview is shown when toolpaths change", "[PrePreview]")
+{
+    SECTION("Infill") { config.print.items.opt("fill_density").set(Percentage{40.}); }
+    SECTION("Perimeters") { config.print.items.opt("perimeters").set(4); }
+    SECTION("Ironing") { config.print.items.opt("ironing").set(true); }
+    SECTION("Skirt") { config.print.items.opt("skirts").set(3); }
+    SECTION("Supports") { config.print.items.opt("support_material").set(Domain::SupportMode::Everywhere); }
+    SECTION("Instance moved")
+    {
+        Domain::ModelInstance& instance{*model.objects.front()->instances.front()};
+        instance.set_offset(instance.get_offset() + Vec3d{5., 0., 0.});
+    }
+
+    update(print, model, config);
+    slice();
+    CHECK(shown == std::vector{ShownResult::Preview, ShownResult::GCode});
+}
+
+TEST_CASE_METHOD(ShownResultsFixture, "Preview is shown after the result was cleared", "[PrePreview]")
+{
+    // The object does not fit, no step of the object is invalidated.
+    const double max_print_height{config.printer.items.opt("max_print_height").get<double>()};
+    config.printer.items.opt("max_print_height").set<double>(10.);
+    shown.clear();
+    update(print, model, config);
+    REQUIRE(shown == std::vector{ShownResult::Cleared});
+
+    config.printer.items.opt("max_print_height").set<double>(max_print_height);
+    update(print, model, config);
+    slice();
+    CHECK(shown == std::vector{ShownResult::Preview, ShownResult::GCode});
+}
+
+TEST_CASE_METHOD(ShownResultsFixture, "Preview is shown after partial slicing", "[PrePreview]")
+{
+    config.print.items.opt("fill_density").set(Percentage{40.});
+    update(print, model, config);
+
+    // Finishes the infill without updating the preview.
+    slice(Biz::Slicing::SliceUntilStep{
+        .step            = posSupportSpotsSearch,
+        .model_object_id = model.objects.front()->id()
+    });
+    REQUIRE(shown.empty());
+    REQUIRE(print.objects().front()->is_step_done(posInfill));
+
+    slice();
+    CHECK(shown == std::vector{ShownResult::Preview, ShownResult::GCode});
+}
+
 using SLAStep = std::variant<SLAPrintStep, SLAPrintObjectStep>;
 
 // Check that all other steps are done (hence the exclusive in the name).

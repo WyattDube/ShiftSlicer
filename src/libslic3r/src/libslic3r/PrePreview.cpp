@@ -1,4 +1,6 @@
+#include <algorithm>
 #include <span>
+#include <utility>
 
 #include "Slic3r/Biz/Algorithms/Polyline.hpp"
 #include "Slic3r/Biz/libpgcode/Types.hpp"
@@ -539,6 +541,30 @@ std::vector<Vec2f> double_to_float(const std::vector<Vec2d>& src)
     return ret;
 }
 
+// Compares only what the preview consists of, the rest of the vertex is not filled in yet.
+bool is_same_preview(const MoveVerticesPerLayer& a, const MoveVerticesPerLayer& b)
+{
+    const auto is_same_vertex = [](const libpgcode::MoveVertex& vertex_a, const libpgcode::MoveVertex& vertex_b)
+    {
+        return vertex_a.type == vertex_b.type
+            && vertex_a.extrusion_role == vertex_b.extrusion_role
+            && vertex_a.extruder_id == vertex_b.extruder_id
+            && vertex_a.width == vertex_b.width
+            && vertex_a.height == vertex_b.height
+            && vertex_a.position == vertex_b.position;
+    };
+
+    return std::ranges::equal(
+        a,
+        b,
+        [&](const auto& layer_a, const auto& layer_b)
+        {
+            return layer_a.first == layer_b.first
+                && std::ranges::equal(layer_a.second, layer_b.second, is_same_vertex);
+        }
+    );
+}
+
 PreviewConfig::PreviewConfig(const Slic3r::Print& print)
 {
     spiral_vase_enabled = print.config().get<bool>("spiral_vase");
@@ -562,23 +588,70 @@ PrePreview::PrePreview(const Slic3r::Print& print) : m_prepreview_config{print}
         object_preview.supports        = get_supports_preview(*object);
         object_preview.instance_shifts = get_object_instance_shifts(*object);
     }
+    m_objects_preview_current = has_finished_objects(print);
 
-    const auto layer_height{print.config().get<double>("layer_height")};
-    const auto brim_height{static_cast<float>(print.config().get<Domain::FloatOrPercentage>("first_layer_height").get_abs_value(layer_height))};
-    m_brim_preview = get_brim_preview(print, brim_height);
-    m_wipe_tower_preview = get_wipe_tower_preview(print);
-
-    // TODO skirt
-    m_skirt_preview = get_skirt_preview(print, {});
+    update_print_preview(print);
 }
 
 PrePreview::~PrePreview() = default;
+
+bool PrePreview::has_finished_objects(const Slic3r::Print& print) const
+{
+    const auto objects{print.objects()};
+    return objects.size() == m_object_previews.size()
+        && std::ranges::all_of(
+            objects,
+            [&](const PrintObject* object)
+            {
+                const auto it{m_object_previews.find(object)};
+                return it != m_object_previews.end()
+                    && it->second.instance_shifts == get_object_instance_shifts(*object)
+                    && object->is_step_done(FDMPrintObjectStep::posPerimeters)
+                    && object->is_step_done(FDMPrintObjectStep::posInfill)
+                    && object->is_step_done(FDMPrintObjectStep::posIroning)
+                    && object->is_step_done(FDMPrintObjectStep::posSupportMaterial);
+            }
+        );
+}
+
+bool PrePreview::is_objects_preview_current(const Slic3r::Print& print) const
+{
+    return m_objects_preview_current && has_finished_objects(print);
+}
+
+bool PrePreview::update_print_preview(const Slic3r::Print& print)
+{
+    const auto layer_height{print.config().get<double>("layer_height")};
+    const auto brim_height{static_cast<float>(print.config().get<Domain::FloatOrPercentage>("first_layer_height").get_abs_value(layer_height))};
+    MoveVerticesPerLayer brim_preview{get_brim_preview(print, brim_height)};
+    MoveVerticesPerLayer wipe_tower_preview{get_wipe_tower_preview(print)};
+
+    // TODO skirt
+    MoveVerticesPerLayer skirt_preview{get_skirt_preview(print, {})};
+    PreviewConfig prepreview_config{print};
+
+    const bool changed{
+        !is_same_preview(m_brim_preview, brim_preview)
+        || !is_same_preview(m_wipe_tower_preview, wipe_tower_preview)
+        || !is_same_preview(m_skirt_preview, skirt_preview)
+        || m_prepreview_config != prepreview_config
+    };
+
+    m_brim_preview       = std::move(brim_preview);
+    m_wipe_tower_preview = std::move(wipe_tower_preview);
+    m_skirt_preview      = std::move(skirt_preview);
+    m_prepreview_config  = std::move(prepreview_config);
+
+    return changed;
+}
 
 bool PrePreview::invalidate(const Slic3r::Print& print)
 {
     std::set<const PrintObject*> valid_objects{print.objects().begin(), print.objects().end()};
 
     bool invalidated{false};
+
+    m_objects_preview_current = is_objects_preview_current(print);
 
     const std::size_t erase_count{std::erase_if(
         m_object_previews,

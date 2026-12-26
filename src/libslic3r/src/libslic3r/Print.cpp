@@ -605,9 +605,11 @@ Biz::Slicing::UpdateResult Print::update(
     if (std::holds_alternative<ApplyStatus::Changed>(result.status) && m_pre_preview) {
         if (m_pre_preview->invalidate(*this)) {
             m_on_fdm_result(m_pre_preview->generate_result());
+            m_fdm_result_shown = true;
         }
     } else if (!std::holds_alternative<ApplyStatus::Unchanged>(result.status)) {
         m_on_fdm_result({});
+        m_fdm_result_shown = false;
     }
 
     return result;
@@ -1746,14 +1748,39 @@ void Print::slice(
         !this->is_step_done(psGCodeExport),
         "An earlier return should happen, if the whole thing is already finnished!"
     );
-    this->process();
 
-    m_pre_preview = std::make_unique<Biz::Slicing::PrePreview>(*this);
-    m_on_fdm_result(m_pre_preview->generate_result());
-    Biz::libpgcode::ProcessorResult result{this->process_gcode()};
-    result.contained_in_bed = check_result(result, config(), append_warning_callback);
+    try {
+        // Has to be found out before processing, the steps finished by it are not in the preview yet.
+        const bool reuse_objects_preview{
+            m_pre_preview && m_pre_preview->is_objects_preview_current(*this)
+        };
+        this->process();
 
-    m_on_fdm_result(std::move(result));
+        bool preview_changed{true};
+        if (reuse_objects_preview) {
+            preview_changed = m_pre_preview->update_print_preview(*this);
+        } else {
+            m_pre_preview = std::make_unique<Biz::Slicing::PrePreview>(*this);
+        }
+
+        // When only the G-code changes, the result shown so far has the same toolpaths as the preview.
+        if (preview_changed || !m_fdm_result_shown) {
+            m_on_fdm_result(m_pre_preview->generate_result());
+            m_fdm_result_shown = true;
+        }
+
+        Biz::libpgcode::ProcessorResult result{this->process_gcode()};
+        result.contained_in_bed = check_result(result, config(), append_warning_callback);
+
+        m_on_fdm_result(std::move(result));
+        m_fdm_result_shown = true;
+    } catch (const Biz::Slicing::CanceledException&) {
+        throw;
+    } catch (...) {
+        // The result is cleared after a failure.
+        m_fdm_result_shown = false;
+        throw;
+    }
 }
 
 void Print::_make_skirt()

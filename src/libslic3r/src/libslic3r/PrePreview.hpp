@@ -54,13 +54,30 @@ public:
     ~PrePreview();
 
     bool invalidate(const Slic3r::Print& print);
+
+    /**
+     * @brief Whether the perimeters, infill and supports of all objects of the print are held here
+     * and none of them was invalidated since they were collected.
+     */
+    bool is_objects_preview_current(const Slic3r::Print& print) const;
+
+    /**
+     * @brief Collects the brim, the wipe tower and the skirt again.
+     * @return True if the preview differs from the previous one.
+     */
+    bool update_print_preview(const Slic3r::Print& print);
+
     libpgcode::ProcessorResult generate_result() const;
 
 private:
+    bool has_finished_objects(const Slic3r::Print& print) const;
+
     std::map<const PrintObject*, ObjectPreview> m_object_previews;
     MoveVerticesPerLayer m_brim_preview;
     MoveVerticesPerLayer m_wipe_tower_preview;
     MoveVerticesPerLayer m_skirt_preview;
     PreviewConfig m_prepreview_config;
+    // Once false, it stays false. The steps may get finished again without updating the previews.
+    bool m_objects_preview_current{false};
 };
 }
