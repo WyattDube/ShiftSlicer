@@ -33,6 +33,7 @@ class LayerRegion;
 
 using LayerRegionPtrs = std::vector<LayerRegion*>;
 class PrintRegion;
+class PrintRegionConfigView;
 class PrintObject;
 
 namespace FillAdaptive {
@@ -306,6 +307,13 @@ inline std::vector<float> zs_from_layers(const LayerContainer &layers)
         zs.emplace_back((float)l->slice_z);
     return zs;
 }
+
+/**
+ * @brief Whether the perimeters of regions with these finalized configs are generated together.
+ *
+ * If there is any incompatibility, separate LayerRegions have to be created.
+ */
+bool has_compatible_layer_regions(const PrintRegionConfigView &config, const PrintRegionConfigView &other_config);
 
 extern BoundingBox get_extents(const LayerRegion &layer_region);
 extern BoundingBox get_extents(const LayerRegionPtrs &layer_regions);

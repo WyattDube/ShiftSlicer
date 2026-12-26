@@ -1024,6 +1024,191 @@ TEST_CASE("Ironing of an object with a modifier slices the object again", "[Prin
     CHECK(gcode_moves(print) == fresh_gcode_moves(model, config));
 }
 
+TEST_CASE_METHOD(ApplyTestFixture, "Apply invalidates correct steps - overhang values", "[PrintApply]")
+{
+    SECTION("Speed")
+    {
+        apply_and_check(
+            *this,
+            [](TestConfig& c) { c.print.items.opt("overhang_speed_1").set(FloatOrPercentage{33.}); },
+            {psGCodeExport}
+        );
+    }
+    SECTION("Fan speed")
+    {
+        apply_and_check(
+            *this,
+            [](TestConfig& c) { c.filament[0].items.opt("overhang_fan_speed_1").set(77); },
+            {psGCodeExport}
+        );
+    }
+}
+
+namespace {
+
+// All sides hang over by 45 degrees.
+TriangleMesh make_overhanging_mesh()
+{
+    indexed_triangle_set its{Biz::Algorithms::TriangleMesh::make_cube(10., 10., 10.).its};
+    for (Vec3f& vertex : its.vertices) {
+        if (vertex.z() > 5.f) {
+            vertex.x() = 3.f * vertex.x() - 10.f;
+            vertex.y() = 3.f * vertex.y() - 10.f;
+        }
+    }
+    return Biz::Algorithms::TriangleMesh::construct(its);
+}
+
+struct OverhangFixture
+{
+    TestConfig config{2};
+    Domain::Model model;
+    Print print;
+
+    OverhangFixture()
+    {
+        config.print.items.opt("enable_dynamic_overhang_speeds").set(true);
+        config.print.items.opt("overhang_speed_1").set(FloatOrPercentage{15.});
+        for (auto& filament : config.filament) {
+            filament.items.opt("cooling").set(true);
+            filament.items.opt("enable_dynamic_fan_speeds").set(true);
+        }
+        Slic3r::Test::init_print({make_overhanging_mesh()}, print, model, config);
+    }
+
+    // Crosses the overhanging sides.
+    Domain::ModelVolume& add_modifier()
+    {
+        return *add_volume(
+            model.objects.front(),
+            Biz::Algorithms::TriangleMesh::make_cube(40., 5., 5.),
+            Domain::ModelVolumeType::PARAMETER_MODIFIER
+        );
+    }
+
+    void set_speed(const double speed)
+    {
+        config.print.items.opt("overhang_speed_1").set(FloatOrPercentage{speed});
+        update(print, model, config);
+    }
+
+    bool is_sliced() const { return print.objects().front()->is_step_done(posSlice); }
+
+    void check_gcode() { CHECK(gcode_moves(print) == fresh_gcode_moves(model, config)); }
+};
+
+} // namespace
+
+TEST_CASE_METHOD(OverhangFixture, "Re-slicing after overhang changes matches a fresh slice", "[PrintApply]")
+{
+    update(print, model, config);
+    const std::string original{gcode_moves(print)};
+
+    SECTION("Speed")
+    {
+        set_speed(30.);
+        CHECK(is_exclusively_undone(print, {psGCodeExport}));
+        CHECK(gcode_moves(print) != original);
+        check_gcode();
+    }
+    SECTION("Fan speed")
+    {
+        for (auto& filament : config.filament) {
+            filament.items.opt("overhang_fan_speed_1").set(77);
+        }
+        update(print, model, config);
+        CHECK(is_exclusively_undone(print, {psGCodeExport}));
+        CHECK(gcode_moves(print) != original);
+        check_gcode();
+    }
+    SECTION("External perimeter speed, which an overhang speed is relative to")
+    {
+        config.print.items.opt("overhang_speed_1").set(FloatOrPercentage{Percentage{50.}});
+        update(print, model, config);
+        const std::string relative{gcode_moves(print)};
+
+        config.print.items.opt("external_perimeter_speed").set(FloatOrPercentage{37.});
+        update(print, model, config);
+        CHECK(is_exclusively_undone(print, {psGCodeExport}));
+        CHECK(gcode_moves(print) != relative);
+        check_gcode();
+    }
+}
+
+TEST_CASE_METHOD(OverhangFixture, "Overhang changes of parts printed by different extruders", "[PrintApply]")
+{
+    add_volume(model.objects.front(), make_overhanging_mesh())
+        ->volume_settings.overrides.set("extruder", 2);
+    update(print, model, config);
+    print.process();
+    REQUIRE(print.objects().front()->all_regions().size() == 2);
+
+    set_speed(30.);
+    CHECK(is_sliced());
+    check_gcode();
+}
+
+TEST_CASE_METHOD(OverhangFixture, "Overhang changes of an object with a modifier", "[PrintApply]")
+{
+    Domain::ModelVolume& modifier{add_modifier()};
+
+    SECTION("The perimeters stay together")
+    {
+        modifier.volume_settings.overrides.set("fill_density", Percentage{50.});
+        update(print, model, config);
+        print.process();
+        REQUIRE(print.objects().front()->all_regions().size() == 2);
+
+        set_speed(30.);
+        CHECK(is_sliced());
+        check_gcode();
+    }
+    SECTION("The perimeters stay separated")
+    {
+        modifier.volume_settings.overrides.set("overhang_speed_1", FloatOrPercentage{30.});
+        update(print, model, config);
+        print.process();
+        REQUIRE(print.objects().front()->all_regions().size() == 2);
+
+        set_speed(20.);
+        CHECK(is_sliced());
+        check_gcode();
+    }
+    SECTION("The perimeters are joined and separated")
+    {
+        modifier.volume_settings.overrides.set("fill_density", Percentage{50.});
+        modifier.volume_settings.overrides.set("overhang_speed_1", FloatOrPercentage{30.});
+        update(print, model, config);
+        print.process();
+        REQUIRE(print.objects().front()->all_regions().size() == 2);
+
+        set_speed(30.);
+        CHECK(print.objects().front()->all_regions().size() == 2);
+        CHECK_FALSE(is_sliced());
+        check_gcode();
+
+        set_speed(15.);
+        CHECK_FALSE(is_sliced());
+        check_gcode();
+    }
+    SECTION("The regions are joined and separated")
+    {
+        modifier.volume_settings.overrides.set("overhang_speed_1", FloatOrPercentage{30.});
+        update(print, model, config);
+        print.process();
+
+        set_speed(30.);
+        CHECK(print.objects().front()->all_regions().size() == 1);
+        CHECK_FALSE(is_sliced());
+        check_gcode();
+
+        set_speed(15.);
+        CHECK(print.objects().front()->all_regions().size() == 2);
+        CHECK_FALSE(is_sliced());
+        check_gcode();
+    }
+}
+
 TEST_CASE("Object labels follow the objects between exports", "[LabelObjects]")
 {
     TestConfig config;

@@ -679,8 +679,7 @@ inline bool has_compatible_dynamic_overhang_speed(
     return dynamic_overhang_speed_compatibility;
 }
 
-// If there is any incompatibility, separate LayerRegions have to be created.
-inline bool has_compatible_layer_regions(const PrintRegionConfigView &config, const PrintRegionConfigView &other_config)
+bool has_compatible_layer_regions(const PrintRegionConfigView &config, const PrintRegionConfigView &other_config)
 {
     const auto extruder{config.get<int>("perimeter_extruder")};
     const auto other_extruder{other_config.get<int>("perimeter_extruder")};
