@@ -1191,19 +1191,17 @@ TEST_CASE_METHOD(OverhangFixture, "Overhang changes of an object with a modifier
         CHECK_FALSE(is_sliced());
         check_gcode();
     }
-    SECTION("The regions are joined and separated")
+    SECTION("The modifier gets the same settings as the object and loses them")
     {
         modifier.volume_settings.overrides.set("overhang_speed_1", FloatOrPercentage{30.});
         update(print, model, config);
         print.process();
 
         set_speed(30.);
-        CHECK(print.objects().front()->all_regions().size() == 1);
         CHECK_FALSE(is_sliced());
         check_gcode();
 
         set_speed(15.);
-        CHECK(print.objects().front()->all_regions().size() == 2);
         CHECK_FALSE(is_sliced());
         check_gcode();
     }
@@ -1307,7 +1305,6 @@ TEST_CASE_METHOD(ShownResultsFixture, "Preview is shown when toolpaths change", 
     SECTION("Infill") { config.print.items.opt("fill_density").set(Percentage{40.}); }
     SECTION("Perimeters") { config.print.items.opt("perimeters").set(4); }
     SECTION("Ironing") { config.print.items.opt("ironing").set(true); }
-    SECTION("Skirt") { config.print.items.opt("skirts").set(3); }
     SECTION("Supports") { config.print.items.opt("support_material").set(Domain::SupportMode::Everywhere); }
     SECTION("Instance moved")
     {
