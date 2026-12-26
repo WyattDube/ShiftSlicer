@@ -351,11 +351,13 @@ const std::map<std::string, std::vector<Step>> invalidated_by{
     {"interlocking_boundary_avoidance", all_steps()}, // TODO: Probably too harsh.
     {"interlocking_depth", all_steps()}, // TODO: Probably too harsh.
     {"interlocking_orientation", all_steps()}, // TODO: Probably too harsh.
-    {"ironing", all_steps()}, // TODO: Probably too harsh.
-    {"ironing_flowrate", all_steps()}, // TODO: Probably too harsh.
-    {"ironing_spacing", all_steps()}, // TODO: Probably too harsh.
-    {"ironing_speed", all_steps()}, // TODO: Probably too harsh.
-    {"ironing_type", all_steps()}, // TODO: Probably too harsh.
+    // Ironing is appended to the infill, thus the infill has to be generated again. The wipe tower, which the skirt
+    // goes around, may change as well. See also is_ironing_setting().
+    {"ironing", steps({propagate(posInfill), propagate(psSkirtBrim)})},
+    {"ironing_flowrate", steps({propagate(posInfill), propagate(psSkirtBrim)})},
+    {"ironing_spacing", steps({propagate(posInfill), propagate(psSkirtBrim)})},
+    {"ironing_speed", steps({propagate(posInfill), propagate(psSkirtBrim)})},
+    {"ironing_type", steps({propagate(posInfill), propagate(psSkirtBrim)})},
     {"layer_gcode", steps({propagate(psGCodeExport)})},
     {"layer_height", steps({propagate(posSlice)})},
     {"machine_limits_usage", steps({propagate(psGCodeExport)})},
@@ -640,15 +642,33 @@ std::set<Step> handle_special_cases(
     return propagated;
 }
 
+bool is_ironing_setting(const std::string& opt_key)
+{
+    static const std::set<std::string> ironing_settings{
+        "ironing",
+        "ironing_flowrate",
+        "ironing_spacing",
+        "ironing_speed",
+        "ironing_type",
+    };
+    return ironing_settings.contains(opt_key);
+}
+
 PrintAndObjectSteps diff_to_invalidated_steps(
     const ConfigView& old_config,
     const ConfigView& new_config,
-    const std::vector<std::string>& diff
+    const std::vector<std::string>& diff,
+    const bool single_region
 )
 {
+    static const std::vector<Step> every_step{all_steps()};
+
     std::set<Step> steps;
     for (const std::string& opt_key : diff) {
-        const std::vector<Step>& invalidated_steps{invalidated_by.at(opt_key)};
+        // Different ironing settings may split or join the regions, which the layers were sliced to.
+        const std::vector<Step>& invalidated_steps{
+            !single_region && is_ironing_setting(opt_key) ? every_step : invalidated_by.at(opt_key)
+        };
         steps.insert(invalidated_steps.begin(), invalidated_steps.end());
     }
     steps.merge(handle_special_cases(old_config, new_config, diff));
@@ -721,7 +741,11 @@ PrintAndObjectSteps merge(const PrintAndObjectSteps& a, const PrintAndObjectStep
     return result;
 }
 
-PrintAndObjectSteps get_invalidated_steps(const PrintRegion& current, const PrintRegion& next)
+PrintAndObjectSteps get_invalidated_steps(
+    const PrintRegion& current,
+    const PrintRegion& next,
+    const bool single_region
+)
 {
     if (current.source_virtual_extruder_id() != next.source_virtual_extruder_id()) {
         return {AllSteps{}, AllSteps{}};
@@ -731,7 +755,7 @@ PrintAndObjectSteps get_invalidated_steps(const PrintRegion& current, const Prin
         current.config().diff_keys(next.config())
     };
 
-    return diff_to_invalidated_steps(current.config(), next.config(), diff);
+    return diff_to_invalidated_steps(current.config(), next.config(), diff, single_region);
 }
 
 bool is_all_steps(const PrintAndObjectSteps& steps)
@@ -742,7 +766,8 @@ bool is_all_steps(const PrintAndObjectSteps& steps)
 
 PrintAndObjectSteps get_invalidated_steps(
     const std::vector<PrintObjectRegions::VolumeRegion>& current_regions,
-    const std::vector<PrintObjectRegions::VolumeRegion>& next_regions
+    const std::vector<PrintObjectRegions::VolumeRegion>& next_regions,
+    const bool single_region
 )
 {
     if (current_regions.size() != next_regions.size()) {
@@ -763,7 +788,7 @@ PrintAndObjectSteps get_invalidated_steps(
         }
 
         const PrintAndObjectSteps invalidated_steps{
-            get_invalidated_steps(*current.region, *next.region)
+            get_invalidated_steps(*current.region, *next.region, single_region)
         };
 
         result = merge(result, invalidated_steps);
@@ -778,7 +803,8 @@ PrintAndObjectSteps get_invalidated_steps(
 
 PrintAndObjectSteps get_invalidated_steps(
     const std::vector<PrintObjectRegions::PaintedRegion>& current_regions,
-    const std::vector<PrintObjectRegions::PaintedRegion>& next_regions
+    const std::vector<PrintObjectRegions::PaintedRegion>& next_regions,
+    const bool single_region
 )
 {
     if (current_regions.size() != next_regions.size()) {
@@ -794,7 +820,7 @@ PrintAndObjectSteps get_invalidated_steps(
             return {AllSteps{}, AllSteps{}};
         }
 
-        result = merge(result, get_invalidated_steps(*current.region, *next.region));
+        result = merge(result, get_invalidated_steps(*current.region, *next.region, single_region));
         if (is_all_steps(result)) {
             return result;
         }
@@ -805,7 +831,8 @@ PrintAndObjectSteps get_invalidated_steps(
 
 PrintAndObjectSteps get_invalidated_steps(
     const std::vector<PrintObjectRegions::FuzzySkinPaintedRegion>& current_regions,
-    const std::vector<PrintObjectRegions::FuzzySkinPaintedRegion>& next_regions
+    const std::vector<PrintObjectRegions::FuzzySkinPaintedRegion>& next_regions,
+    const bool single_region
 )
 {
     if (current_regions.size() != next_regions.size()) {
@@ -821,7 +848,7 @@ PrintAndObjectSteps get_invalidated_steps(
             return {AllSteps{}, AllSteps{}};
         }
 
-        result = merge(result, get_invalidated_steps(*current.region, *next.region));
+        result = merge(result, get_invalidated_steps(*current.region, *next.region, single_region));
         if (is_all_steps(result)) {
             return result;
         }
@@ -841,18 +868,22 @@ PrintAndObjectSteps get_invalidated_steps(
         return {AllSteps{}, AllSteps{}};
     }
 
+    const bool single_region{
+        current_regions.all_regions.size() == 1 && next_regions.all_regions.size() == 1
+    };
+
     PrintAndObjectSteps result;
     for (std::size_t index{}; index < current_regions.layer_ranges.size(); ++index) {
         const LayerRangeRegions& current{current_regions.layer_ranges[index]};
         const LayerRangeRegions& next{next_regions.layer_ranges[index]};
 
-        result = merge(result, get_invalidated_steps(current.volume_regions, next.volume_regions));
+        result = merge(result, get_invalidated_steps(current.volume_regions, next.volume_regions, single_region));
         if (is_all_steps(result)) {
             return result;
         }
 
         result =
-            merge(result, get_invalidated_steps(current.painted_regions, next.painted_regions));
+            merge(result, get_invalidated_steps(current.painted_regions, next.painted_regions, single_region));
         if (is_all_steps(result)) {
             return result;
         }
@@ -861,7 +892,8 @@ PrintAndObjectSteps get_invalidated_steps(
             result,
             get_invalidated_steps(
                 current.fuzzy_skin_painted_regions,
-                next.fuzzy_skin_painted_regions
+                next.fuzzy_skin_painted_regions,
+                single_region
             )
         );
         if (is_all_steps(result)) {

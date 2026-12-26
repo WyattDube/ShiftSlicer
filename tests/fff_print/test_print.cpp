@@ -1,11 +1,17 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_vector.hpp>
 
+#include <optional>
+#include <sstream>
+#include <string>
+#include <vector>
+
 #include "libslic3r/SLAPrint.hpp"
 #include "libslic3r/libslic3r.h"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/Layer.hpp"
 #include "Slic3r/Biz/GCodeReader/GCodeReader.hpp"
+#include "Slic3r/Biz/Algorithms/TriangleMesh.hpp"
 #include "Slic3r/Biz/Algorithms/BoundingBox.hpp"
 #include "Slic3r/Biz/Algorithms/TriangleSelector.hpp"
 #include "Slic3r/Domain/Preset/HwConfig.hpp"
@@ -887,6 +893,135 @@ SCENARIO("Print: Object containing a degenerate planar volume", "[PrintApply]")
             }
         }
     }
+}
+
+TEST_CASE_METHOD(ApplyTestFixture, "Apply invalidates correct steps - ironing", "[PrintApply]")
+{
+    apply_and_check(
+        *this,
+        [](TestConfig& c) { c.print.items.opt("ironing").set(true); },
+        {
+            posInfill,
+            posIroning,
+            posSupportSpotsSearch,
+            posCalculateExtrusionSpeedLimits,
+            psSkirtBrim,
+            psAlertWhenSupportsNeeded,
+            psWipeTower,
+            psGCodeExport,
+        }
+    );
+}
+
+namespace {
+
+// G-code without the comments, which contain the time of the export.
+std::string gcode_moves(Print& print)
+{
+    std::istringstream gcode_stream{Test::gcode(print)};
+    std::string result;
+    for (std::string line; std::getline(gcode_stream, line);) {
+        if (!line.starts_with(';')) {
+            result += line + "\n";
+        }
+    }
+    return result;
+}
+
+std::string objects_info(const std::string& gcode)
+{
+    const std::size_t begin{gcode.find("; objects_info = ")};
+    REQUIRE(begin != std::string::npos);
+    return gcode.substr(begin, gcode.find('\n', begin) - begin);
+}
+
+std::string fresh_gcode(Domain::Model& model, const TestConfig& config)
+{
+    Print print;
+    update(print, model, config);
+    return Test::gcode(print);
+}
+
+std::string fresh_gcode_moves(Domain::Model& model, const TestConfig& config)
+{
+    Print print;
+    update(print, model, config);
+    return gcode_moves(print);
+}
+
+} // namespace
+
+TEST_CASE("Re-slicing after ironing changes matches a fresh slice", "[PrintApply]")
+{
+    TestConfig config;
+    config.print.items.opt("top_solid_layers").set(3);
+
+    Domain::Model model;
+    {
+        Print print;
+        Slic3r::Test::init_print({TestMesh::cube_20x20x20}, print, model, config);
+    }
+
+    Print print;
+    update(print, model, config);
+    const std::string without_ironing{gcode_moves(print)};
+
+    config.print.items.opt("ironing").set(true);
+    update(print, model, config);
+    const std::string with_ironing{gcode_moves(print)};
+    CHECK(with_ironing != without_ironing);
+    // Would differ, if the previous ironing stayed in the infill.
+    CHECK(with_ironing == fresh_gcode_moves(model, config));
+
+    config.print.items.opt("ironing_spacing").set<double>(0.2);
+    update(print, model, config);
+    CHECK(gcode_moves(print) == fresh_gcode_moves(model, config));
+
+    config.print.items.opt("ironing_speed").set<double>(25.);
+    update(print, model, config);
+    CHECK(gcode_moves(print) == fresh_gcode_moves(model, config));
+
+    config.print.items.opt("ironing").set(false);
+    update(print, model, config);
+    CHECK(gcode_moves(print) == without_ironing);
+}
+
+TEST_CASE("Ironing of an object with a modifier slices the object again", "[PrintApply]")
+{
+    TestConfig config;
+    Domain::Model model;
+    Print print;
+    Slic3r::Test::init_print({TestMesh::cube_20x20x20}, print, model, config);
+
+    // The modifier has the same settings as the object, until ironing is enabled for it.
+    Domain::ModelVolume* modifier{add_volume(
+        model.objects.front(),
+        Biz::Algorithms::TriangleMesh::make_cube(5., 5., 5.),
+        Domain::ModelVolumeType::PARAMETER_MODIFIER
+    )};
+    update(print, model, config);
+    print.process();
+
+    const auto require_everything_undone = [&print]()
+    {
+        for (std::size_t i{}; i < FDMPrintObjectStep::posCount; ++i) {
+            CAPTURE(i);
+            CHECK_FALSE(print.objects().front()->is_step_done(static_cast<FDMPrintObjectStep>(i)));
+        }
+    };
+
+    Domain::VolumeSettings volume_settings;
+    volume_settings.overrides.set("ironing", true);
+    modifier->volume_settings = volume_settings;
+    update(print, model, config);
+    require_everything_undone();
+    CHECK(gcode_moves(print) == fresh_gcode_moves(model, config));
+
+    // The object consists of two regions now.
+    config.print.items.opt("ironing_spacing").set<double>(0.2);
+    update(print, model, config);
+    require_everything_undone();
+    CHECK(gcode_moves(print) == fresh_gcode_moves(model, config));
 }
 
 using SLAStep = std::variant<SLAPrintStep, SLAPrintObjectStep>;
