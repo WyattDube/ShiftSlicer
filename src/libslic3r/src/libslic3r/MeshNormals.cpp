@@ -74,7 +74,6 @@ Vec3d get_normal(const AABBMesh        &mesh,
     constexpr size_t MAX_EXPECTED_NEIGHBORS = 10;
     boost::container::small_vector<Vec3d, MAX_EXPECTED_NEIGHBORS> neigh;
 
-    auto &vfidx = mesh.vertex_face_index();
     auto cmpfn = [](const Vec3d &v1, const Vec3d &v2) { return v1.sum() < v2.sum(); };
     auto eqfn = [](const Vec3d &n1, const Vec3d &n2) {
         // Compare normals for equivalence.
@@ -88,6 +87,7 @@ Vec3d get_normal(const AABBMesh        &mesh,
     };
 
     if (vertex_idx >= 0) { // The point is right on a vertex of the triangle
+        auto &vfidx = mesh.vertex_face_index();
         neigh.reserve(vfidx.count(vertex_idx));
 
         auto from = vfidx.begin(vertex_idx);

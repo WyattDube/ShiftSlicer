@@ -4,6 +4,8 @@
 #include "Slic3r/Biz/Algorithms/TriangleMesh.hpp"
 #include <igl/Hit.h>
 #include <algorithm>
+#include <atomic>
+#include <mutex>
 
 #include "admesh/stl.h"
 #include "Slic3r/Domain/Point.hpp"
@@ -86,6 +88,32 @@ public:
     }
 };
 
+// Each index is built when it is asked for the first time, most of the meshes never need them.
+// Only sequential algorithms may be called while building: a parallel one could make the building
+// thread pick up another task, which waits for the same index.
+struct AABBMesh::AdjacencyIndices
+{
+    std::once_flag      vertex_face_once;
+    std::atomic<bool>   vertex_face_built{false};
+    VertexFaceIndex     vertex_face;
+
+    std::once_flag      face_neighbor_once;
+    std::atomic<bool>   face_neighbor_built{false};
+    std::vector<Index3> face_neighbor;
+
+    std::size_t memsize() const
+    {
+        std::size_t result{};
+        if (vertex_face_built) {
+            result += vertex_face.memsize();
+        }
+        if (face_neighbor_built) {
+            result += face_neighbor.capacity() * sizeof(Index3);
+        }
+        return result;
+    }
+};
+
 template<class M> void AABBMesh::init(const M &mesh, bool calculate_epsilon)
 {
     // Build the AABB accelaration tree
@@ -95,8 +123,7 @@ template<class M> void AABBMesh::init(const M &mesh, bool calculate_epsilon)
 AABBMesh::AABBMesh(const indexed_triangle_set &tmesh, bool calculate_epsilon)
     : m_tm(&tmesh)
     , m_aabb(new AABBImpl())
-    , m_vfidx{tmesh}
-    , m_fnidx{TriMesh::its_face_neighbors(tmesh)}
+    , m_adjacency{std::make_shared<AdjacencyIndices>()}
 {
     init(tmesh, calculate_epsilon);
 }
@@ -104,8 +131,7 @@ AABBMesh::AABBMesh(const indexed_triangle_set &tmesh, bool calculate_epsilon)
 AABBMesh::AABBMesh(const TriangleMesh &mesh, bool calculate_epsilon)
     : m_tm(&mesh.its)
     , m_aabb(new AABBImpl())
-    , m_vfidx{mesh.its}
-    , m_fnidx{TriMesh::its_face_neighbors(mesh.its)}
+    , m_adjacency{std::make_shared<AdjacencyIndices>()}
 {
     init(mesh, calculate_epsilon);
 }
@@ -115,16 +141,14 @@ AABBMesh::~AABBMesh() {}
 AABBMesh::AABBMesh(const AABBMesh &other)
     : m_tm(other.m_tm)
     , m_aabb(new AABBImpl(*other.m_aabb))
-    , m_vfidx{other.m_vfidx}
-    , m_fnidx{other.m_fnidx}
+    , m_adjacency{other.m_adjacency}
 {}
 
 AABBMesh &AABBMesh::operator=(const AABBMesh &other)
 {
     m_tm = other.m_tm;
     m_aabb.reset(new AABBImpl(*other.m_aabb));
-    m_vfidx = other.m_vfidx;
-    m_fnidx = other.m_fnidx;
+    m_adjacency = other.m_adjacency;
 
     return *this;
 }
@@ -172,10 +196,26 @@ Vec3d AABBMesh::normal_by_face_id(int face_id) const {
     return TriMesh::its_unnormalized_normal(*m_tm, face_id).cast<double>().normalized();
 }
 
+const AABBMesh::VertexFaceIndex& AABBMesh::vertex_face_index() const
+{
+    std::call_once(m_adjacency->vertex_face_once, [this]() {
+        m_adjacency->vertex_face.create(*m_tm);
+        m_adjacency->vertex_face_built = true;
+    });
+    return m_adjacency->vertex_face;
+}
+
+const std::vector<Index3>& AABBMesh::face_neighbor_index() const
+{
+    std::call_once(m_adjacency->face_neighbor_once, [this]() {
+        m_adjacency->face_neighbor = TriMesh::its_face_neighbors(*m_tm);
+        m_adjacency->face_neighbor_built = true;
+    });
+    return m_adjacency->face_neighbor;
+}
+
 std::size_t AABBMesh::memsize() const {
-    return m_aabb->memsize() +
-    m_vfidx.memsize() +
-    m_fnidx.capacity() * sizeof(Domain::Index3);
+    return m_aabb->memsize() + m_adjacency->memsize();
 }
 
 AABBMesh::hit_result

@@ -148,6 +148,7 @@ endif()
 
 if(SLIC3R_BUILD_TESTS)
     add_executable(slic3r-biz-algorithms-tests
+        test/Slic3r/Biz/Algorithms/AABBMeshTests.cpp
         test/Slic3r/Biz/Algorithms/ScalingTests.cpp
         test/Slic3r/Biz/Algorithms/BoundingBoxTests.cpp
         test/Slic3r/Biz/Algorithms/BedContainmentTests.cpp

@@ -30,12 +30,13 @@ namespace Slic3r {
 class AABBMesh {
     using VertexFaceIndex = Slic3r::Biz::Algorithms::TriangleMesh::VertexFaceIndex;
     class AABBImpl;
+    struct AdjacencyIndices;
 
     const indexed_triangle_set* m_tm;
 
     std::unique_ptr<AABBImpl> m_aabb;
-    VertexFaceIndex m_vfidx;    // vertex-face index
-    std::vector<Domain::Index3> m_fnidx; // face-neighbor index
+    // Shared by the copies, which reference the same mesh.
+    std::shared_ptr<AdjacencyIndices> m_adjacency;
 
 #ifdef SLIC3R_HOLE_RAYCASTER
     // This holds a copy of holes in the mesh. Initialized externally
@@ -138,9 +139,12 @@ public:
 
     const indexed_triangle_set * get_triangle_mesh() const { return m_tm; }
 
-    const VertexFaceIndex &vertex_face_index() const { return m_vfidx; }
-    const std::vector<Domain::Index3> &face_neighbor_index() const { return m_fnidx; }
+    /// @brief Indices of the faces incident with each vertex. Built by the first call, thread safe.
+    const VertexFaceIndex &vertex_face_index() const;
+    /// @brief Indices of the neighbors of each face. Built by the first call, thread safe.
+    const std::vector<Domain::Index3> &face_neighbor_index() const;
 
+    /// @brief Memory used by the search structures, which were built so far.
     std::size_t memsize() const;
 };
 
