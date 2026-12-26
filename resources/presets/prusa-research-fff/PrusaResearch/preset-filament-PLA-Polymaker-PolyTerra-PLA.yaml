@@ -113,7 +113,7 @@ variants:
   - condition: tool.nozzle_diameter == 0.3
     id: 0nZCmZv8SOScpeo6JxH6mw
     values:
-      pressure_advance_value: 0.054
+      pressure_advance_value: 0.08
   # 0.4
   - condition: tool.nozzle_diameter == 0.4
     id: 5bkJRRe3R82Nb3ZrjDhytA

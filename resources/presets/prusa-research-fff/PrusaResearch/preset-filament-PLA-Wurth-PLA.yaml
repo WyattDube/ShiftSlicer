@@ -1,0 +1,106 @@
+kind: filament
+inherits:
+- '*PLA*'
+name: Würth PLA
+id: Würth PLA
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter == 0.4 and ! print.high_temp_printhead
+values:
+  filament_cost: 0
+  filament_density: 1.24
+  filament_spool_weight: 260
+  filament_vendor: Würth
+  first_layer_temperature: 230
+  temperature: 225
+variants:
+## CORE One
+- condition: printer.base_model == "COREONE"
+  id: NmaIQgvfGoGfIfUjiiQzgw
+  values:
+    filament_max_volumetric_speed: 15
+    max_fan_speed: 100
+    min_fan_speed: 70
+    slowdown_below_layer_time: 8
+  variants:
+  # CORE One 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: khvghsDRTdTAmDT70gF/6Q
+    variants:
+    # CORE One HF0.4
+    - condition: tool.nozzle_high_flow
+      id: yN8HjDKxuj7d65ukvuWkfQ
+      values:
+        filament_max_volumetric_speed: 21
+## XL
+- condition: printer.model == "XL"
+  id: oTLNjNMqUWHhhyKYKvrGpA
+  variants:
+  # XL 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: W8+Tl8d7h6dMYAbS4IlhUQ
+    values:
+      filament_max_volumetric_speed: 15
+  # XL 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: 4beihUQobyIXYHdpBFdmLQ
+    values:
+      filament_max_volumetric_speed: 15
+  # XL 0.4
+  - condition: tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow
+    id: /cawfpVxGolxp2ISGJ8gfg
+    values:
+      filament_max_volumetric_speed: 15
+  # XL 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: 2RPepaOwPeVoNyiVLcfMdA
+    values:
+      filament_max_volumetric_speed: 15
+## XL+
+- condition: printer.model == "XLP"
+  id: hTElzdsnUjfnVTshx46i+g
+  values:
+    filament_max_volumetric_speed: 15
+    max_fan_speed: 70
+    min_fan_speed: 50
+  variants:
+  # XL+ 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: xGpZJecbsdmlYbwtfAnIEg
+    variants:
+    # XL+ HF0.4
+    - condition: tool.nozzle_high_flow
+      id: EnUSgsIeGxJDVWIRBU6uRw
+      values:
+        filament_max_volumetric_speed: 21
+## MK4
+- condition: printer.model=~/(MK4|MK3.9)/
+  id: fhkNAzq+/2nLF0MZsysD0Q
+  values:
+    filament_max_volumetric_speed: 15
+  variants:
+  # MK4 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: /WmFvlTVW+UWz+Pg1zk3Cg
+    variants:
+    # MK4 HF0.4
+    - condition: tool.nozzle_high_flow
+      id: 7nZ5Wvo1FYOIODWrWADDAA
+      values:
+        filament_max_volumetric_speed: 21
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: gji+lXff8wj962JsNDsb4A
+  values:
+    filament_max_volumetric_speed: 15
+    max_fan_speed: 70
+    min_fan_speed: 50
+    slowdown_below_layer_time: 8
+  variants:
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: c1kn0DHLdYheM+q2ay2wAQ
+    variants:
+    # MK4S HF0.4
+    - condition: tool.nozzle_high_flow
+      id: ZTiOpOPTiSDaYvO+gkHXCQ
+      values:
+        filament_max_volumetric_speed: 21

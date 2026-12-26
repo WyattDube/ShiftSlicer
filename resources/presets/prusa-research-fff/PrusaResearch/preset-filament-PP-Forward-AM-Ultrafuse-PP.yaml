@@ -36,7 +36,7 @@ kind: filament
 id: '*sheets_PP_ultrafusepp*'
 variants:
 # STANDARD sheet
-- condition: sheet.type != "PP"
+- condition: sheet.type != "pp"
   id: XWt+B0wfR+m36ilRUdSb2Q
   values:
     first_layer_bed_temperature: 80
@@ -51,7 +51,7 @@ variants:
       # first_layer_bed_temperature: 105
       # bed_temperature: 105
 # PP sheet
-- condition: sheet.type == "PP"
+- condition: sheet.type == "pp"
   id: ih3CuBw5S360Soa3lhNHDA
   values:
     first_layer_bed_temperature: 80

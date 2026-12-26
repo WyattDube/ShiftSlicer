@@ -38,3 +38,10 @@ variants:
     max_fan_speed: 15
     bridge_fan_speed: 40
     overhang_fan_speed_0: 20
+- condition: printer.model=~/(MK4|MK3.9)/ and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode)
+  id: wFeg7wyKyWlMWthExNmbYQ
+  variants:
+  - condition: tool.nozzle_high_flow and (tool.nozzle_diameter == 0.4 or tool.nozzle_diameter == 0.5)
+    id: cFFGXUNbwHVUy1LZTd5i5w
+    values:
+      filament_infill_max_speed: 0

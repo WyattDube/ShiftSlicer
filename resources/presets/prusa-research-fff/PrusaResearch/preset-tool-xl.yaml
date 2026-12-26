@@ -26,6 +26,8 @@ variants:
       retract_length: 0.8
       retract_lift: 0.15
       retract_speed: 35
+      only_one_perimeter_first_layer: 1
+      top_one_perimeter_type: top
 # 0.3    
   - condition: tool.nozzle_diameter == 0.3
     id: EeeklIwvTSuLISEjTEGj0A
@@ -161,7 +163,7 @@ variants:
     perimeters: 2
     raft_contact_distance: 0.15
     raft_expansion: 1.5
-    raft_first_layer_density: 80%
+    raft_first_layer_density: 90%
     raft_first_layer_expansion: 3
     seam_position: aligned
     small_perimeter_speed: 170
@@ -244,7 +246,7 @@ variants:
               top_solid_infill_acceleration: 1500
               default_acceleration: 2500
               infill_speed: 140
-              perimeters: 3
+              perimeters: 2
               top_infill_extrusion_width: 0.4
               overhang_speed_3: 80%
               bridge_speed: 40
@@ -653,7 +655,7 @@ variants:
           infill_anchor_max: 20
           bridge_speed: 40
           support_tree_angle_slow: 25
-          support_tree_branch_diameter_double_wall: 5
+          support_tree_branch_diameter_double_wall: 8
           fill_density: 20%
           first_layer_solid_infill_speed: 70
           over_bridge_speed: 0
@@ -1461,7 +1463,7 @@ variants:
             top_solid_infill_acceleration: 1500
             default_acceleration: 3000
             infill_speed: 140
-            perimeters: 3
+            perimeters: 2
             top_infill_extrusion_width: 0.4
             overhang_speed_3: 80%
             bridge_speed: 40
@@ -1697,7 +1699,7 @@ variants:
         infill_anchor_max: 20
         bridge_speed: 40
         support_tree_angle_slow: 25
-        support_tree_branch_diameter_double_wall: 5
+        support_tree_branch_diameter_double_wall: 8
         fill_density: 20%
         first_layer_solid_infill_speed: 70
         over_bridge_speed: 0

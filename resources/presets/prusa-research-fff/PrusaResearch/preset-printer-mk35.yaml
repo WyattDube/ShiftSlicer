@@ -51,7 +51,7 @@ variants:
       G92 E0.0
       ;[layer_z]
       M201 X{interpolate_table(extruded_weight_total, (0,4000), (1400,2500), (20000,2500))} Y{interpolate_table(extruded_weight_total, (0,4000), (1400,2500), (20000,2500))}
-    binary_gcode: 0
+    binary_gcode: 1
     stuck_filament_detection: 0
     enable_pressure_advance_during_ramming: false
     end_gcode: |-
@@ -114,7 +114,7 @@ variants:
       M862.3 P "MK3.5" ; printer model check
       M862.5 P2 ; g-code level check
       M862.6 P"Input shaper" ; FW feature check
-      M115 U6.5.7+12836
+      M115 U8.0.0+17068
 
       M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
 
@@ -163,7 +163,7 @@ variants:
         M862.5 P2 ; g-code level check
         M862.6 P"Input shaper" ; FW feature check
         M862.6 P "MMU3" ; FW feature check
-        M115 U6.5.7+12836
+        M115 U8.0.0+17068
         ; setup MMU
         M708 A0x1e X12  ; Pulley current to ~200mA
 

@@ -53,7 +53,7 @@ variants:
       deretract_speed: 20
       max_layer_height: 0.55
       min_layer_height: 0.2
-      retract_length: 0.6
+      retract_length: 2.8
       retract_lift: 0.25
       retract_speed: 45
 ---
@@ -113,9 +113,9 @@ variants:
     perimeters: 2
     raft_contact_distance: 0.15
     raft_expansion: 1.5
-    raft_first_layer_density: 80%
+    raft_first_layer_density: 90%
     raft_first_layer_expansion: 3
-    support_material_first_layer_density: 80%
+    support_material_first_layer_density: 90%
     support_material_first_layer_expansion: 3
     seam_position: aligned
     small_perimeter_speed: 140
@@ -362,7 +362,7 @@ variants:
           default_acceleration: 2000
           infill_speed: 140
           infill_acceleration: 3000
-          perimeters: 3
+          perimeters: 2
           top_infill_extrusion_width: 0.4
           bridge_speed: 35
 # 0.4n/0.15mm layer
@@ -476,6 +476,7 @@ variants:
         over_bridge_speed: 0
         bridge_speed: 30
         seam_position: nearest
+        wipe_tower_extra_flow: 200%
       variants:
 # 0.6n/0.15mm layer
       - name: 0.15mm STRUCTURAL @MINI 0.6

@@ -13,7 +13,7 @@ values:
   interface_shells: 0
   ironing_type: top
   min_skirt_length: 4
-  mmu_segmented_region_max_width: 0
+  mmu_segmented_region_max_width: 5
   ooze_prevention: 1
   output_filename_format: '{input_filename_base}_{layer_height}mm_{printing_filament_types}_{printer_model}_{print_time}.gcode'
   perimeter_extruder: 1
@@ -24,7 +24,7 @@ values:
   solid_infill_below_area: 0
   solid_infill_every_layers: 0
   solid_infill_extruder: 1
-  standby_temperature_delta: '-110'
+  standby_temperature_delta: '-5'
   thin_walls: 0
   top_fill_pattern: monotoniclines
   wipe_tower: 1
@@ -37,7 +37,7 @@ variants:
   values:
     ooze_prevention: 0
   variants:
-  - condition: printer.base_model == "MK3"
+  - condition: printer.base_model=~/(MK3|MK2.5|MK2)/
     id: vxQ+RPW8Q1KX9+WkGU7e0w
     values:
       skirts: 1

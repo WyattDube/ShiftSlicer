@@ -19,7 +19,7 @@ variants:
     retract_speed: 35
     deretract_speed: 0
     retract_length: 0.8
-    retract_before_travel: 1.5
+    retract_before_travel: 1
   variants:
 # 0.25    
   - condition: tool.nozzle_diameter == 0.25
@@ -32,19 +32,24 @@ variants:
   - condition: tool.nozzle_diameter == 0.4
     id: eURnlJ0eSI27mQniqkYJxA
     values:
-      max_layer_height: 0.30
+      max_layer_height: 0.25
       min_layer_height: 0.07
       retract_lift: 0.4
-      retract_before_travel: 1.5
+      retract_before_travel: 1
 # 0.6    
   - condition: tool.nozzle_diameter == 0.6
     id: ewIrBWUoSWSHb8ylYB7lkQ
     values:
-      max_layer_height: 0.40
+      max_layer_height: 0.35
       min_layer_height: 0.15
       retract_length: 0.8
       retract_lift: 0.4
       deretract_speed: 25
+    variants:
+    - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
+      id: mnRoUuSB2zinqwvBLebbDA
+      values:
+        max_layer_height: 0.40
 
 # 0.8    
   - condition: tool.nozzle_diameter == 0.8
@@ -112,9 +117,9 @@ variants:
     perimeters: 2
     raft_contact_distance: 0.15
     raft_expansion: 1.5
-    raft_first_layer_density: 80%
+    raft_first_layer_density: 90%
     raft_first_layer_expansion: 3
-    support_material_first_layer_density: 80%
+    support_material_first_layer_density: 90%
     support_material_first_layer_expansion: 3
     seam_position: aligned
     small_perimeter_speed: 25
@@ -167,6 +172,7 @@ variants:
     bottom_solid_min_thickness: 0.5
     wipe_tower_extra_spacing: 100%
     wipe_tower_extra_flow: 100%
+    skirt_distance: 2
   variants:
   - name: '*non-MMU branch*'
     id: dacY1d7CTMCx4ZpTAEwWIQ
@@ -191,7 +197,7 @@ variants:
         top_solid_layers: 8
         support_material_speed: 50
         support_material_interface_speed: 80%
-        infill_overlap: 10%
+        infill_overlap: 15%
         default_acceleration: 1000
         travel_acceleration: 1000
         infill_acceleration: 1000
@@ -466,7 +472,7 @@ variants:
         support_material_xy_spacing: 80%
         support_tree_branch_diameter_double_wall: 0
         support_tree_tip_diameter: 1.6
-        fill_pattern: rectilinear
+        fill_pattern: gyroid
         seam_position: nearest
         raft_contact_distance: 0.2
       variants:
@@ -609,7 +615,6 @@ variants:
             # bottom_solid_min_thickness: 0.6
             # top_solid_min_thickness: 0.9
             # raft_contact_distance: 0.25
-            # max_print_speed: 100
             # bridge_flow_ratio: 1
         # - name: 0.30mm SOLUBLE INTERFACE @MK2.5 0.6
           # id: FlWknt+nTR6xtJHriPPRWw
@@ -650,7 +655,6 @@ variants:
             # bottom_solid_min_thickness: 0.6
             # top_solid_min_thickness: 0.9
             # raft_contact_distance: 0.25
-            # max_print_speed: 100
             # bridge_flow_ratio: 1
             # support_material_extruder: 0
             # support_material_interface_layers: 3

@@ -1,0 +1,30 @@
+kind: filament
+inherits:
+- '*PPS*'
+features:
+  $.type: PPS
+  $.tags: [abrasive]
+  $.properties.min_nozzle_diameter: 0.4
+condition: printer.base_model=="COREONE" and tool.nozzle_high_temp and print.high_temp_printhead
+id: Fiberon PPS-CF
+values:
+  filament_abrasive: true
+  filament_vendor: Polymaker
+variants:
+## C1
+- condition: printer.base_model == "COREONE"
+  id: 9t1Ui+YATMWf1QmDXTjIqQ
+  variants:
+  # C1 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    name: Fiberon PPS-CF @COREONE 0.4HT
+    id: Omfo8zxDRUu+V7MCGORRIQ
+    values:
+      pressure_advance_value: 0.02
+  # C1 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    name: Fiberon PPS-CF @COREONE 0.6HT
+    id: /tIAvSzMTN2HvLv1BEYZDA
+    values:
+      pressure_advance_value: 0.012
+      filament_max_volumetric_speed: 6

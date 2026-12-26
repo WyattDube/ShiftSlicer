@@ -26,6 +26,7 @@ variants:
     values:
       filament_max_volumetric_speed: 12
       filament_infill_max_crossing_speed: 200
+      filament_infill_max_speed: 0
     variants:
     # HF0.4
     - condition: tool.nozzle_high_flow
@@ -38,6 +39,7 @@ variants:
     id: t63f32kRTNa1MW34KJuzDQ
     values:
       filament_max_volumetric_speed: 12
+      filament_infill_max_speed: 0
     variants:
     # HF0.5
     - condition: tool.nozzle_high_flow
@@ -279,7 +281,7 @@ variants:
     - condition: tool.nozzle_high_flow
       id: sBzRTz1nTWakl6b+wqmdLw
       values:
-        pressure_advance_value: 0.023
+        pressure_advance_value: 0.033
   # 0.8
   - condition: tool.nozzle_diameter == 0.8
     id: YrZ5NnUmRSeo8mB0I5Pb9Q
@@ -290,7 +292,7 @@ variants:
     - condition: tool.nozzle_high_flow
       id: 2KIo/zc2TFW0435k8Wq2bQ
       values:
-        pressure_advance_value: 0.014
+        pressure_advance_value: 0.021
 ## MINI
 - condition: printer.base_model == "MINI"
   id: emmL5W8oTpeFsGStqdRMrg

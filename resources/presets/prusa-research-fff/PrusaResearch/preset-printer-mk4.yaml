@@ -83,7 +83,7 @@ variants:
       M84 X Y E ; disable motors
       ; max_layer_z = [max_layer_z]
     extruder_offset: ['0x0']
-    gcode_flavor: marlin2
+    gcode_flavor: prusabuddy
     high_current_on_filament_swap: 0
     layer_gcode: |
       ;AFTER_LAYER_CHANGE
@@ -132,7 +132,7 @@ variants:
       M862.3 P "MK4" ; printer model check
       M862.5 P2 ; g-code level check
       M862.6 P"Input shaper" ; FW feature check
-      M115 U6.4.0+11974
+      M115 U8.0.0+17068
 
       M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
 
@@ -192,10 +192,10 @@ variants:
       ;
       G92 E0 ; reset extruder position
       G1 E{(filament_type[0] == "FLEX" ? 4 : 2)} F2400 ; deretraction after the initial one before nozzle cleaning
-      G0 E7 X15 Z0.2 F500 ; purge
-      G0 X25 E4 F500 ; purge
-      G0 X35 E4 F650 ; purge
-      G0 X45 E4 F800 ; purge
+      G0 E7 X15 Z0.2 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 225 : 500)} ; purge
+      G0 X25 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 500)} ; purge
+      G0 X35 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 650)} ; purge
+      G0 X45 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 800)} ; purge
       G0 X48 Z0.05 F8000 ; wipe, move close to the bed
       G0 X51 Z0.2 F8000 ; wipe, move quickly away from the bed
 
@@ -224,7 +224,7 @@ variants:
           M862.5 P2 ; g-code level check
           M862.6 P "Input shaper" ; FW feature check
           M862.6 P "MMU3" ; FW feature check
-          M115 U6.4.0+11974
+          M115 U8.0.0+17068
 
           ; setup MMU
           M708 A0x0b X5   ; extra load distance
@@ -320,11 +320,11 @@ variants:
           M593 Y T2 F0 ; disable IS
           M84 X Y E ; disable motors
           ; max_layer_z = [max_layer_z]
-
-          # variants:
-            # - condition: 'tool.nozzle_high_flow'     ;;;;; needs to be specified in preset-tool
-              # values:
-                # multimaterial_purging: '240'
+      variants:
+      - condition: tool.nozzle_high_flow
+        id: au0XwHRcTj2R3uWjMWXSsA
+        values:
+          multimaterial_purging: 240
   - condition: printer.model == "MK4S"
     name: Original Prusa MK4S
     id: TDsUrDxOQlCYG6xiqVozSQ
@@ -339,7 +339,7 @@ variants:
         M862.3 P "MK4S" ; printer model check
         M862.5 P2 ; g-code level check
         M862.6 P"Input shaper" ; FW feature check
-        M115 U6.4.0+11974
+        M115 U8.0.0+17068
 
         M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
 
@@ -399,10 +399,10 @@ variants:
         ;
         G92 E0 ; reset extruder position
         G1 E{(filament_type[0] == "FLEX" ? 4 : 2)} F2400 ; deretraction after the initial one before nozzle cleaning
-        G0 E7 X15 Z0.2 F500 ; purge
-        G0 X25 E4 F500 ; purge
-        G0 X35 E4 F650 ; purge
-        G0 X45 E4 F800 ; purge
+        G0 E7 X15 Z0.2 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 225 : 500)} ; purge
+        G0 X25 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 500)} ; purge
+        G0 X35 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 650)} ; purge
+        G0 X45 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 800)} ; purge
         G0 X48 Z0.05 F8000 ; wipe, move close to the bed
         G0 X51 Z0.2 F8000 ; wipe, move quickly away from the bed
 
@@ -421,7 +421,7 @@ variants:
           M862.5 P2 ; g-code level check
           M862.6 P "Input shaper" ; FW feature check
           M862.6 P "MMU3" ; FW feature check
-          M115 U6.4.0+11974
+          M115 U8.0.0+17068
 
           ; setup MMU
           M708 A0x0b X5   ; extra load distance
@@ -517,6 +517,11 @@ variants:
           M593 Y T2 F0 ; disable IS
           M84 X Y E ; disable motors
           ; max_layer_z = [max_layer_z]
+      variants:
+      - condition: tool.nozzle_high_flow
+        id: tLwsrah+TuOG1RSYUruN7g
+        values:
+          multimaterial_purging: 240
   - condition: printer.model == "MK3.9"
     name: Original Prusa MK3.9
     id: aJsZBN9UQIejzj3iRcH6WA
@@ -531,7 +536,7 @@ variants:
         M862.3 P "MK3.9" ; printer model check
         M862.5 P2 ; g-code level check
         M862.6 P"Input shaper" ; FW feature check
-        M115 U6.4.0+11974
+        M115 U8.0.0+17068
 
         M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
 
@@ -591,10 +596,10 @@ variants:
         ;
         G92 E0 ; reset extruder position
         G1 E{(filament_type[0] == "FLEX" ? 4 : 2)} F2400 ; deretraction after the initial one before nozzle cleaning
-        G0 E7 X15 Z0.2 F500 ; purge
-        G0 X25 E4 F500 ; purge
-        G0 X35 E4 F650 ; purge
-        G0 X45 E4 F800 ; purge
+        G0 E7 X15 Z0.2 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 225 : 500)} ; purge
+        G0 X25 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 500)} ; purge
+        G0 X35 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 650)} ; purge
+        G0 X45 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 800)} ; purge
         G0 X48 Z0.05 F8000 ; wipe, move close to the bed
         G0 X51 Z0.2 F8000 ; wipe, move quickly away from the bed
 
@@ -613,7 +618,7 @@ variants:
           M862.5 P2 ; g-code level check
           M862.6 P "Input shaper" ; FW feature check
           M862.6 P "MMU3" ; FW feature check
-          M115 U6.4.0+11974
+          M115 U8.0.0+17068
 
           ; setup MMU
           M708 A0x0b X5   ; extra load distance
@@ -709,6 +714,11 @@ variants:
           M593 Y T2 F0 ; disable IS
           M84 X Y E ; disable motors
           ; max_layer_z = [max_layer_z]
+      variants:
+      - condition: tool.nozzle_high_flow
+        id: hQAOIBjoQgqEq59p+JwLpQ
+        values:
+          multimaterial_purging: 240
   - condition: printer.model == "MK3.9S"
     name: Original Prusa MK3.9S
     id: KVsBP75bS9elqgyrVBgTRw
@@ -723,7 +733,7 @@ variants:
         M862.3 P "MK3.9S" ; printer model check
         M862.5 P2 ; g-code level check
         M862.6 P"Input shaper" ; FW feature check
-        M115 U6.4.0+11974
+        M115 U8.0.0+17068
 
         M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
 
@@ -783,10 +793,10 @@ variants:
         ;
         G92 E0 ; reset extruder position
         G1 E{(filament_type[0] == "FLEX" ? 4 : 2)} F2400 ; deretraction after the initial one before nozzle cleaning
-        G0 E7 X15 Z0.2 F500 ; purge
-        G0 X25 E4 F500 ; purge
-        G0 X35 E4 F650 ; purge
-        G0 X45 E4 F800 ; purge
+        G0 E7 X15 Z0.2 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 225 : 500)} ; purge
+        G0 X25 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 500)} ; purge
+        G0 X35 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 650)} ; purge
+        G0 X45 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 800)} ; purge
         G0 X48 Z0.05 F8000 ; wipe, move close to the bed
         G0 X51 Z0.2 F8000 ; wipe, move quickly away from the bed
 
@@ -805,7 +815,7 @@ variants:
           M862.5 P2 ; g-code level check
           M862.6 P "Input shaper" ; FW feature check
           M862.6 P "MMU3" ; FW feature check
-          M115 U6.4.0+11974
+          M115 U8.0.0+17068
 
           ; setup MMU
           M708 A0x0b X5   ; extra load distance
@@ -901,3 +911,8 @@ variants:
           M593 Y T2 F0 ; disable IS
           M84 X Y E ; disable motors
           ; max_layer_z = [max_layer_z]
+      variants:
+      - condition: tool.nozzle_high_flow
+        id: oI7EFyizSpOA8+MY5/Xdsg
+        values:
+          multimaterial_purging: 240

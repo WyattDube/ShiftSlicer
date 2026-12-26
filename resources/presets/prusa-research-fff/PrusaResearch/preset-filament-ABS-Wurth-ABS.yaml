@@ -1,0 +1,214 @@
+kind: filament
+inherits:
+- '*ABS*'
+name: Würth ABS
+id: Würth ABS
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter == 0.4 and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and ! print.high_temp_printhead
+values:
+  bed_temperature: 110
+  bridge_fan_speed: 30
+  cooling: true
+  disable_fan_first_layers: 4
+  enable_dynamic_fan_speeds: false
+  extrusion_multiplier: 1.01
+  fan_always_on: false
+  fan_below_layer_time: 25
+  filament_colour: '#FFF2EC'
+  filament_cost: 0
+  filament_density: 1.06
+  filament_spool_weight: 260
+  filament_type: ABS
+  filament_vendor: Würth
+  first_layer_bed_temperature: 100
+  first_layer_temperature: 255
+  max_fan_speed: 15
+  min_fan_speed: 10
+  min_print_speed: 15
+  slowdown_below_layer_time: 15
+  temperature: 255
+variants:
+## CORE One
+- condition: printer.base_model == "COREONE"
+  id: nrHImjIsN0i1Nxha0QD64g
+  values:
+    bridge_fan_speed: 25
+    first_layer_bed_temperature: 110
+    max_fan_speed: 40
+    slowdown_below_layer_time: 10
+  variants:
+  # CORE One 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: Y6b7GhKhg8dEBfd4qd6Z9A
+    values:
+      pressure_advance_value: 0.1
+  # CORE One 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: IoDKXnIIoTHh4qX6Fw0z8g
+    values:
+      pressure_advance_value: 0.075
+  # CORE One 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: BVxg3YFIhArQdFWy5eKrFA
+    values:
+      pressure_advance_value: 0.025
+    variants:
+    # CORE One HF0.4
+    - condition: tool.nozzle_high_flow
+      id: x/z7rkKh9wg9h1xeurA9iw
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 260
+        slowdown_below_layer_time: 15
+        temperature: 260
+  # CORE One 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: Br13Bf7kqqRVeI4loaSZUw
+    values:
+      pressure_advance_value: 0.021
+## XL
+- condition: printer.model == "XL"
+  id: j2H6DTUCQCeBwEAHe3sCAA
+  values:
+    bed_temperature: 105
+    max_fan_speed: 20
+    min_fan_speed: 20
+    start_filament_gcode: M142 S40 ; set heatbreak target temp
+  variants:
+  # XL 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: M1yTHNK8baV1FQ0Nyxo4tg
+    values:
+      pressure_advance_value: 0.1
+  # XL 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: 5TSMXxxKGXt1OWskyrkshg
+    values:
+      pressure_advance_value: 0.075
+  # XL 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: eEKwtedDUDQQzaz3LjnnzA
+    values:
+      pressure_advance_value: 0.025
+    variants:
+    # XL HF0.4
+    - condition: tool.nozzle_high_flow
+      id: uB/ixiyx0qGV1v06bTxToQ
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 260
+        temperature: 260
+  # XL 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: VHzl4+9yHTf66JVdxdBR9A
+    values:
+      pressure_advance_value: 0.021
+## XL+
+- condition: printer.model == "XLP"
+  id: +I7O7RKmB6dNUyZG2O/I9A
+  values:
+    bed_temperature: 105
+    bridge_fan_speed: 20
+    start_filament_gcode: M142 S40 ; set heatbreak target temp
+  variants:
+  # XL+ 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: tjiQYkQ3GujbGmiRmwpGHQ
+    values:
+      pressure_advance_value: 0.1
+  # XL+ 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: 5aku81z+t8Et+WS2Vw4m4g
+    values:
+      pressure_advance_value: 0.075
+  # XL+ 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: E65bu/jz1IrsVhy4pUbZXg
+    values:
+      pressure_advance_value: 0.025
+    variants:
+    # XL+ HF0.4
+    - condition: tool.nozzle_high_flow
+      id: ie9O4Kzp9O3aL/Ab87Yt+A
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 260
+        temperature: 260
+  # XL+ 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: Y/opwVJ3tWOwiw5WJPCHMQ
+    values:
+      pressure_advance_value: 0.021
+## MK4
+- condition: printer.model=~/(MK4|MK3.9)/
+  id: muMdAs+Ob76qrXBSQOiHIg
+  values:
+    first_layer_bed_temperature: 105
+    max_fan_speed: 20
+    min_fan_speed: 20
+    start_filament_gcode: M142 S40 ; set heatbreak target temp
+  variants:
+  # MK4 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: ku0BJkqlTc1J28n0gvVx0w
+    values:
+      pressure_advance_value: 0.1
+  # MK4 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: DHipUFk/qAcR/5LMx7RAJw
+    values:
+      pressure_advance_value: 0.075
+  # MK4 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: SmqeNSvKpE2nQM0Umbs3Lw
+    values:
+      pressure_advance_value: 0.025
+    variants:
+    # MK4 HF0.4
+    - condition: tool.nozzle_high_flow
+      id: iI07yJLXfOKmRuPJxB6hUg
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 260
+        max_fan_speed: 15
+        temperature: 260
+  # MK4 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: YJYIDxe3uU/Xv+9aFXkPlg
+    values:
+      pressure_advance_value: 0.021
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: hYj/aFcqf12wFSHhzhTvFw
+  values:
+    bridge_fan_speed: 20
+    first_layer_bed_temperature: 105
+    start_filament_gcode: M142 S40 ; set heatbreak target temp
+  variants:
+  # MK4S 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: MO1eN36C5IVurZ2W7Aam1g
+    values:
+      pressure_advance_value: 0.1
+  # MK4S 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: pC4ImcVdz/cxJv9fYdFjLg
+    values:
+      pressure_advance_value: 0.075
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: vXBUhXh35wJuJfG3MIDv5w
+    values:
+      pressure_advance_value: 0.025
+    variants:
+    # MK4S HF0.4
+    - condition: tool.nozzle_high_flow
+      id: 1jiiWs7ggaztQYEHr84ROw
+      values:
+        filament_max_volumetric_speed: 20
+        first_layer_temperature: 260
+        temperature: 260
+  # MK4S 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: q+vtdxZCjMjvkeLCWb6kSg
+    values:
+      pressure_advance_value: 0.021

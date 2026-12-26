@@ -155,7 +155,7 @@ variants:
     values:
       filament_max_volumetric_speed: 15
       slowdown_below_layer_time: 15
-      pressure_advance_value: 0.05
+      pressure_advance_value: 0.02
     variants:
     # XL HF0.4
     - condition: tool.nozzle_high_flow
@@ -218,7 +218,7 @@ variants:
   id: HrBA1B+6Q4CCBT4vu1KdWQ
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
+    idle_temperature: 100
     min_print_speed: 15
     bridge_fan_speed: 30
     fan_below_layer_time: 20
@@ -266,7 +266,7 @@ variants:
       id: FphjX3/eTWKjQ2dWYuvEvw
       values:
         filament_max_volumetric_speed: 27
-        pressure_advance_value: 0.035
+        pressure_advance_value: 0.018
         first_layer_temperature: 260
         temperature: 260
   # MK4 0.6

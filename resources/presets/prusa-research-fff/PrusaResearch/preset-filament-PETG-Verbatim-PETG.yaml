@@ -150,7 +150,7 @@ variants:
 - condition: printer.model=~/(MK4|MK3.9)/
   id: axB6TgUJSGOOeR0SzuEtvg
   values:
-    idle_temperature: 130
+    idle_temperature: 70
   variants:
   # MK4 0.25
   - condition: tool.nozzle_diameter == 0.25

@@ -33,7 +33,7 @@ variants:
       M84 X Y E ; disable motors
       ; max_layer_z = [max_layer_z]
     extruder_offset: ['0x0']
-    gcode_flavor: marlin2
+    gcode_flavor: prusabuddy
     high_current_on_filament_swap: 0
     layer_gcode: |
       ;AFTER_LAYER_CHANGE
@@ -82,7 +82,7 @@ variants:
       M862.3 P "COREONEOAK" ; printer model check
       M862.5 P2 ; g-code level check
       M862.6 P"Input shaper" ; FW feature check
-      M115 U6.4.0+11974
+      M115 U7.0.0+16903
 
       M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
 
@@ -161,10 +161,10 @@ variants:
       ;
       G92 E0 ; reset extruder position
       G1 E{(filament_type[0] == "FLEX" ? 4 : 2)} F2400 ; deretraction after the initial one
-      G0 E5 X235 Z0.2 F500 ; purge
-      G0 X225 E4 F500 ; purge
-      G0 X215 E4 F650 ; purge
-      G0 X205 E4 F800 ; purge
+      G0 E5 X235 Z0.2 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 300 : 500)} ; purge
+      G0 X225 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 500)} ; purge
+      G0 X215 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 650)} ; purge
+      G0 X205 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 800)} ; purge
       G0 X202 Z0.05 F8000 ; wipe, move close to the bed
       G0 X199 Z0.2 F8000 ; wipe, move quickly away from the bed
 

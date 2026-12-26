@@ -84,7 +84,7 @@ variants:
       M84 X Y E ; disable motors
       ; max_layer_z = [max_layer_z]
     extruder_offset: ['0x0']
-    gcode_flavor: marlin2
+    gcode_flavor: prusabuddy
     high_current_on_filament_swap: 0
     layer_gcode: |
       ;AFTER_LAYER_CHANGE
@@ -134,7 +134,7 @@ variants:
       M862.3 P "COREONE" ; printer model check
       M862.5 P2 ; g-code level check
       M862.6 P"Input shaper" ; FW feature check
-      M115 U6.4.0+11974
+      M115 U8.0.0+17068
 
       M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
 
@@ -213,10 +213,10 @@ variants:
       ;
       G92 E0 ; reset extruder position
       G1 E{(filament_type[0] == "FLEX" ? 4 : 2)} F2400 ; deretraction after the initial one
-      G0 E5 X235 Z0.2 F500 ; purge
-      G0 X225 E4 F500 ; purge
-      G0 X215 E4 F650 ; purge
-      G0 X205 E4 F800 ; purge
+      G0 E5 X235 Z0.2 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 300 : 500)} ; purge
+      G0 X225 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 500)} ; purge
+      G0 X215 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 650)} ; purge
+      G0 X205 E4 F{(filament_type[0]=~/FLEX|TPU|TPE/ ? 190 : 800)} ; purge
       G0 X202 Z0.05 F8000 ; wipe, move close to the bed
       G0 X199 Z0.2 F8000 ; wipe, move quickly away from the bed
 
@@ -238,7 +238,7 @@ variants:
         M862.5 P2 ; g-code level check
         M862.6 P "Input shaper" ; FW feature check
         M862.6 P "MMU3" ; FW feature check
-        M115 U6.4.0+11974
+        M115 U8.0.0+17068
 
         ; setup MMU
         M708 A0x0b X5   ; extra load distance
@@ -361,9 +361,119 @@ variants:
         M572 S0 ; reset PA
         M84 X Y E ; disable motors
         ; max_layer_z = [max_layer_z]
-    # variants:
+    variants:
+    - condition: tool.nozzle_high_flow
+      id: Iq99o67OQFG0H/Jx6/kipQ
+      values:
+        multimaterial_purging: 240
     # - condition: tool.nozzle_diameter == 0.25 or tool.nozzle_diameter == 0.3
       # id: 152LA/JPTNSdnOYOh/AwoA
       # values:
         # machine_max_jerk_x: [8, 8]
         # machine_max_jerk_y: [8, 8]
+  - condition: tool.nozzle_high_temp
+    id: L0YYtiIBSfeNYQToSP0V1g
+    values:
+      start_gcode: |-
+        M17 ; enable steppers
+        M862.1 P[nozzle_diameter] A{(filament_abrasive[0] ? 1 : 0)} F{(nozzle_high_flow[0] ? 1 : 0)} ; nozzle check
+        M862.3 P "COREONE" ; printer model check
+        M862.5 P2 ; g-code level check
+        M862.6 P"Input shaper" ; FW feature check
+        M862.6 P"HT Hotend" ; FW feature check
+        M115 U8.0.0+17068
+
+        M555 X{(min(print_bed_max[0], first_layer_print_min[0] + 32) - 32)} Y{(max(0, first_layer_print_min[1]) - 4)} W{((min(print_bed_max[0], max(first_layer_print_min[0] + 32, first_layer_print_max[0])))) - ((min(print_bed_max[0], first_layer_print_min[0] + 32) - 32))} H{((first_layer_print_max[1])) - ((max(0, first_layer_print_min[1]) - 4))}
+
+        {local probe_temp = "" + ((filament_type[initial_tool]=~/^PEEK.*/) ? 330 : (filament_type[initial_tool]=~/^PEKK.*/) ? 310 : (filament_type[initial_tool]=~/^(PLA|PVB|ABS|ASA|HIPS|PET|CPE|PCTG).*/) ? 170 : (filament_type[initial_tool]=~/^(PC|PA).*/) ? (first_layer_temperature[initial_tool] - 50) : (filament_type[initial_tool] == "FLEX") ? 210 : min(first_layer_temperature[initial_tool] - 40, 310)) + "";}
+
+        G90 ; use absolute coordinates
+        M83 ; extruder relative mode
+
+        {if chamber_minimal_temperature[initial_tool]!=0}
+        M140 S120 ; set bed temp for chamber heating
+        {else}
+        M140 S[first_layer_bed_temperature] ; set bed temp
+        {endif}
+
+        M104 S{probe_temp} ; set nozzle temp
+
+        G28 X Y
+
+        M109 R{probe_temp} ; wait for temp
+
+        M84 E ; turn off E motor
+
+        G28 Z ; home all without mesh bed level
+
+        {if chamber_minimal_temperature[initial_tool]!=0}
+        ; Min chamber temp section
+        M104 S170 ; set idle temp
+        G1 Z10 F720 ; set bed position
+        G1 X242 Y-9 F4800 ; set print head position
+        M191 S{chamber_minimal_temperature[initial_tool]} ; wait for minimal chamber temp
+        M141 S{chamber_temperature[initial_tool]} ; set nominal chamber temp
+        M107
+        M140 S[first_layer_bed_temperature] ; set bed temp
+        {else}
+        M141 S{chamber_temperature[initial_tool]} ; set nominal chamber temp
+        {endif}
+
+        {if first_layer_bed_temperature[initial_tool]<=60}M106 S70{endif}
+        G0 Z40 F10000
+        M104 T{initial_tool} S{if is_nil(idle_temperature[initial_tool])}100{else}{idle_temperature[initial_tool]}{endif}
+        M190 R[first_layer_bed_temperature] ; wait for bed temp
+        M107
+
+        G29 G ; absorb heat
+
+        M109 R{probe_temp} ; wait for MBL temp
+
+        M302 S155 ; lower cold extrusion limit to 155C
+
+        {if filament_type[initial_tool]=="FLEX"}
+        G1 E-4 F2400 ; retraction
+        {else}
+        G1 E-2 F2400 ; retraction
+        {endif}
+
+        M84 E ; turn off E motor
+
+        G29 P9 X208 Y-2.5 W32 H4
+
+        ;
+        ; MBL
+        ;
+        M84 E ; turn off E motor
+        G29 P1 ; invalidate mbl & probe print area
+        G29 P1 X150 Y0 W100 H20 C ; probe near purge place
+        G29 P3.2 ; interpolate mbl probes
+        G29 P3.13 ; extrapolate mbl outside probe area
+        G29 A ; activate mbl
+
+        ; prepare for purge
+        M104 S{first_layer_temperature[0]}
+        G0 X249 Y-2.5 Z15 F4800 ; move away and ready for the purge
+        M109 S{first_layer_temperature[0]}
+
+        G92 E0
+        M569 S0 E ; set spreadcycle mode for extruder
+
+        M591 S0 ; disable stuck detection
+
+        ;
+        ; Extrude purge line
+        ;
+        G92 E0 ; reset extruder position
+        G1 E{(filament_type[0] == "FLEX" ? 4 : 2)} F2400 ; deretraction after the initial one
+        G0 E5 X235 Z0.2 F500 ; purge
+        G0 X225 E4 F500 ; purge
+        G0 X215 E4 F650 ; purge
+        G0 X205 E4 F800 ; purge
+        G0 X202 Z0.05 F8000 ; wipe, move close to the bed
+        G0 X199 Z0.2 F8000 ; wipe, move quickly away from the bed
+
+        M591 R ; restore stuck detection
+
+        G92 E0
+        M221 S100 ; set flow to 100%

@@ -1,0 +1,85 @@
+kind: filament
+inherits:
+- '*PLA*'
+name: Prusament PLA Lightweight
+id: Prusament PLA Lightweight
+features:
+  $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
+  $.brand.slug: prusament
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and (tool.nozzle_diameter == 0.4 or tool.nozzle_diameter == 0.6) and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and ! print.high_temp_printhead
+values:
+  cooling: 0
+  extrusion_multiplier: 0.45
+  filament_cost: 56.99
+  filament_density: 1.18
+  filament_max_volumetric_speed: 4
+  filament_spool_weight: 193
+  filament_vendor: Prusa Polymers
+  first_layer_temperature: 230
+  min_fan_speed: 30
+  pressure_advance_value: 0
+  retract_lift: 0
+  temperature: 230
+  travel_ramping_lift: 0
+variants:
+## MK4, MK3.9
+- condition: printer.model=~/(MK4|MK3.9)/
+  id: YSKE/7Q9RBIC2ip1i7qMIw
+  values:
+    min_fan_speed: 45
+  variants:
+  - condition: tool.nozzle_diameter == 0.6
+    id: PQZL7p7gJLIpKXbm2/AVeA
+    values:
+      first_layer_temperature: 225
+      temperature: 225
+## XL
+- condition: printer.model == "XL"
+  id: YrUV8lDSARmAr4+Yh6dV8A
+  values:
+    min_fan_speed: 45
+    slowdown_below_layer_time: 10
+  variants:
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: BrdC6pHIiU+v7xiK6jeowA
+    values:
+      min_fan_speed: 50
+  - condition: tool.nozzle_diameter == 0.6 and tool.nozzle_high_flow
+    id: PVcGeIK1duFD9lUsBxJz7w
+    values:
+      first_layer_temperature: 225
+      min_fan_speed: 50
+      temperature: 225
+      slowdown_below_layer_time: 14
+  - condition: tool.nozzle_diameter == 0.6
+    id: vGOdQrLRssdvfAGK/6Nh1Q
+    values:
+      first_layer_temperature: 225
+      temperature: 225
+      slowdown_below_layer_time: 14
+## XL+
+- condition: printer.model == "XLP"
+  id: DfmuXZEykIMvDf8st6SegQ
+  values:
+    overhang_fan_speed_2: 0
+    slowdown_below_layer_time: 10
+  variants:
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: AAb5eY8Sl1KGeAbEBjsGwA
+    values:
+      slowdown_below_layer_time: 8
+  - condition: tool.nozzle_diameter == 0.6
+    id: MU5UKB2rVfa26RT4micP5A
+    values:
+      first_layer_temperature: 225
+      temperature: 225
+      slowdown_below_layer_time: 11
+## MK4S, MK3.9S, CORE One
+- condition: printer.model=~/(MK4S|MK3.9S)/ or printer.base_model == "COREONE"
+  id: JQeCScqDiWjogAb4HZBJKg
+  variants:
+  - condition: tool.nozzle_diameter == 0.6
+    id: 8BarreZJF73Qe9Re1FxglQ
+    values:
+      first_layer_temperature: 225
+      temperature: 225

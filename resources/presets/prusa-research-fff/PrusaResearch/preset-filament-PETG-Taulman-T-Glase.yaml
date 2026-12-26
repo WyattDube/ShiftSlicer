@@ -16,6 +16,7 @@ values:
   filament_cost: 40
   first_layer_temperature: 240
   temperature: 240
+  filament_infill_max_speed: 0
 ## C1
 variants:
 - condition: printer.base_model == "COREONE"
@@ -31,7 +32,7 @@ variants:
     overhang_fan_speed_0: 0
     overhang_fan_speed_1: 0
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S40 ; set heatbreak target temp
   variants:
   # C1 0.25
@@ -152,7 +153,7 @@ variants:
 - condition: printer.model=~/(MK4|MK3.9)/
   id: GrPXKukRSi+HDxXgAMeHUQ
   values:
-    idle_temperature: 130
+    idle_temperature: 150
     start_filament_gcode: M142 S40 ; set heatbreak target temp
   variants:
   # MK4 0.25
@@ -214,7 +215,7 @@ variants:
 - condition: printer.model=~/(MK4S|MK3.9S)/
   id: yanpNBu5Rgq8zvjWYQUmmg
   values:
-    idle_temperature: 70
+    idle_temperature: 150
     start_filament_gcode: M142 S40 ; set heatbreak target temp
   variants:
   # MK4S 0.25

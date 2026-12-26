@@ -2,7 +2,7 @@ kind: filament
 inherits:
 - '*PCCF*'
 name: Prusament PC Space Grade
-condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter >= 0.4 and feeder.base_model!~/.*MMU.*/
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter >= 0.4 and feeder.base_model!~/.*MMU.*/ and ! print.high_temp_printhead
 id: Prusament PC Space Grade
 features:
   $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
@@ -17,6 +17,7 @@ values:
   bed_temperature: 120
   first_layer_temperature: 290
   temperature: 290
+  filament_infill_max_speed: 0
 variants:
 - condition: printer.base_model == "XL"
   id: p41XDkt1Sn2ItXx/wAGUgQ

@@ -131,10 +131,10 @@ variants:
     remaining_times: 1
     silent_mode: 1
     single_extruder_multi_material: 0
-    filament_change_time: 12.5
+    filament_change_time: 13
     thumbnails: [16x16/QOI, 313x173/QOI, 480x240/QOI, 380x285/PNG]
     toolchange_gcode: |
-      {if not (layer_num < 0 )}
+      {if layer_num >= 0 or (has_single_extruder_multi_material_priming and previous_extruder >= 0)}
         {
         local speed_tc = min(travel_speed, 350.0) * 60;
         local deretract_length = 1.0 * retract_toolchange + retract_length[next_extruder];
@@ -169,7 +169,7 @@ variants:
           {tc_deretract_speed = 60*10}
         {endif}
 
-        {if !is_nil(retract_length_toolchange[next_extruder])}
+        {if retract_length_toolchange[next_extruder] > 0}
           {deretract_length = retract_toolchange + retract_length_toolchange[next_extruder]}
         {endif}
 
@@ -237,15 +237,29 @@ variants:
 
           G91 ; use relative coordinates
           M83 ; extruder relative mode
-          M572 S0.0 ; Disable PressureAdvance
+          M572 S0 ; Disable Pressure Advance
 
           ;FLUSH_START
-          G1 X-0.2  E{0}                F{1200}
+        {if nozzle_diameter[next_extruder] != 0.8}
+          {if nozzle_diameter[next_extruder] == 0.25}
+          G1 Y0.2 F1200
+          {elsif nozzle_diameter[next_extruder] == 0.6}
+          G1 Y-0.1 F1200
+          {else}
+          {endif}
+          G1 X-0.2  E0                  F1200
           G1 X0.40  E{0.15 * purge_mm}  F{0.40 / (0.15 * purge_mm) * purge_speed_slow}
           G1 Y-1.20 E{0.35 * purge_mm}  F{1.20 / (0.35 * purge_mm) * purge_speed_fast}
           G1 X-0.4  E{0.20 * purge_mm}  F{0.40 / (0.20 * purge_mm) * purge_speed_fast}
           G1 Y1.20  E{0.25 * purge_mm}  F{1.20 / (0.25 * purge_mm) * purge_speed_fast}
           G1 X0.20  E{0.05 * purge_mm}  F{0.20 / (0.05 * purge_mm) * purge_speed_fast}
+        {else}
+          G1 Y-0.3 F1200
+          G1 X0  E0                  F1200
+          G1 X0  E{0.25 * purge_mm}  F{0.40 / (0.15 * purge_mm) * purge_speed_slow}
+          G1 Y-1.20 E{0.40 * purge_mm}  F{1.20 / (0.40 * purge_mm) * purge_speed_fast}
+          G1 Y1.20  E{0.35 * purge_mm}  F{1.20 / (0.35 * purge_mm) * purge_speed_fast}
+        {endif}
           ;FLUSH_END
 
           M400
@@ -254,7 +268,9 @@ variants:
           ; RETRACT AFTER TOOLCHANGE START
           G1 Y0 E-{retract_length[next_extruder]} F{retract_speed[next_extruder] * 60}
 
-          {e_retracted[next_extruder] = retract_length[next_extruder] + retract_restart_extra_toolchange[next_extruder]}
+          {e_retracted[next_extruder] = retract_length[next_extruder]}
+          {e_restart_extra[next_extruder] = retract_restart_extra_toolchange[next_extruder]}
+
           ; RETRACT AFTER TOOLCHANGE END
 
           G1 Y5 F{speed_tc}
@@ -268,7 +284,7 @@ variants:
         ;-------Wipe Tower specific Gcode Start-----
 
           ;EXCLUDE_E_START
-          G1 E2.0 F{retract_speed[current_extruder] * 60}
+          G1 E2 F{retract_speed[current_extruder] * 60}
           ;EXCLUDE_E_END
 
           G750 Y85 F21000 A
@@ -282,7 +298,7 @@ variants:
           M104 S{target_temp}
 
           ;EXCLUDE_E_START
-          G1 E{retract_toolchange-2.0} F{tc_deretract_speed} ; Restore filament retracted by G27 R on park
+          G1 E{retract_toolchange-2} F{tc_deretract_speed} ; Restore filament retracted by G27 R on park
           ;EXCLUDE_E_END
           G1 E{deretract_length-retract_toolchange-retract_length[next_extruder]+1.2} F{tc_deretract_speed}
           {e_retracted[next_extruder] = retract_length[next_extruder]}
@@ -338,7 +354,7 @@ variants:
       M862.5 P2 ; g-code level check
       M862.6 P"Input shaper" ; FW feature check
       M862.6 P"INDX lock" ; FW feature check
-      M115 U6.6.1+15545
+      M115 U7.0.1+16905
 
       M591 S0 ; disable stuck detection
 
@@ -513,8 +529,9 @@ variants:
       M400
       M906 P0 ; Revert extruder current
 
-      G1 Y0 E-{retract_length[initial_tool] + 0.04} F{retract_speed[initial_tool] * 60}
-      {e_retracted[initial_tool] = retract_length[initial_tool] + retract_restart_extra_toolchange[initial_tool]}
+      G1 Y0 E-{retract_length[initial_tool]} F{retract_speed[initial_tool] * 60}
+      {e_retracted[initial_tool] = retract_length[initial_tool]}
+      {e_restart_extra[initial_tool] = retract_restart_extra_toolchange[initial_tool]}
 
       G1 Y5 F{speed_tc}
 

@@ -7,6 +7,7 @@ id: colorFabb PA-CF
 features:
   $.brand.uuid: 55dde84a-3fa4-51ad-b456-7d95b1a15622
   $.brand.slug: colorfabb
+  $.type: PA612
 values:
   filament_vendor: colorFabb
   first_layer_temperature: 270

@@ -4,6 +4,8 @@ inherits:
 - '*bridge_MAXVOLSPEED_PA*'
 name: Taulman Bridge
 id: Taulman Bridge
+features:
+  $.type: PA6
 values:
   filament_vendor: Taulman
   first_layer_temperature: 260
@@ -20,6 +22,36 @@ variants:
   id: bhrMASnBRCGvHSaPt+hVFg
   values:
     bridge_fan_speed: 25
+- condition: printer.base_model == "XL"
+  id: 47armnsIbBqtEGmx6tmk+A
+  variants:
+  - condition: tool.nozzle_diameter == 0.25
+    id: SJXN7tNk2lCfs0w/kVXsgQ
+    values:
+      pressure_advance_value: 0.09
+  - condition: tool.nozzle_diameter == 0.4
+    id: D9IghaLe4vfKIRRZnTYHRg
+    values:
+      pressure_advance_value: 0.02
+  - condition: tool.nozzle_diameter == 0.5
+    id: DAfqCEhu1JMNIt5WxQYPJg
+    values:
+      pressure_advance_value: 0.018
+  - condition: tool.nozzle_diameter == 0.6
+    id: WCvd7bv1xozN+gZ0E9mC4g
+    values:
+      pressure_advance_value: 0.012
+  - condition: tool.nozzle_diameter == 0.8
+    id: CtrarmHKLbS6DaujjSu9ww
+    values:
+      pressure_advance_value: 0.01
+- condition: printer.base_model == "MINI"
+  id: LzXD25EVMb0sMS6qZ8EaDg
+  variants:
+  - condition: tool.nozzle_diameter == 0.8
+    id: osCVN4GpZ/CcbVeTsCaHqw
+    values:
+      pressure_advance_value: 0.15
 ---
 kind: filament
 id: '*bridge_MAXVOLSPEED_PA*'
@@ -105,6 +137,7 @@ variants:
     id: ZftWWDRySbquxO6D3R0zRw
     values:
       filament_max_volumetric_speed: 11
+      pressure_advance_value: 0.15
 ## MK3.5
 - condition: printer.base_model == "MK3.5"
   id: gj3Xoyk+Q2eEeB0vizhrZg

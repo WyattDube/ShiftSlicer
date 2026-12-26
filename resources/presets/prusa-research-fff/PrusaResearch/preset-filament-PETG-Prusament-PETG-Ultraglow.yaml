@@ -6,7 +6,7 @@ features:
   $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
   $.brand.slug: prusament
 id: Prusament PETG Ultraglow
-condition: feeder.base_model!~/.*MMU.*/
+condition: feeder.base_model!~/.*MMU.*/ and ! print.high_temp_printhead
 values:
   extrusion_multiplier: 1.03
   filament_cost: 88
@@ -82,7 +82,7 @@ variants:
     overhang_fan_speed_3: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 25
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # C1 0.4
@@ -176,7 +176,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 9
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
@@ -265,7 +265,7 @@ variants:
     idle_temperature: 70
     min_print_speed: 15
     slowdown_below_layer_time: 9
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     filament_minimal_purge_on_wipe_tower: 35
     max_fan_speed: 45
     min_fan_speed: 25
@@ -305,14 +305,14 @@ variants:
   id: 94O+ksrQR7qWEujIrbrkug
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
+    idle_temperature: 70
     max_fan_speed: 55
     min_fan_speed: 30
     min_print_speed: 15
     bridge_fan_speed: 50
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4 0.4
@@ -400,7 +400,7 @@ variants:
     overhang_fan_speed_1: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 20
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
     start_filament_gcode: M142 S36 ; set heatbreak target temp
   variants:
   # MK4S 0.4

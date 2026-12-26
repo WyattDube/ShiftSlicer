@@ -216,7 +216,7 @@ variants:
     values:
       filament_max_volumetric_speed: 15
       slowdown_below_layer_time: 20
-      pressure_advance_value: 0.05
+      pressure_advance_value: 0.02
       filament_infill_max_crossing_speed: 140
     variants:
     # XL HF0.4
@@ -329,7 +329,7 @@ variants:
     values:
       filament_max_volumetric_speed: 15
       slowdown_below_layer_time: 20
-      pressure_advance_value: 0.05
+      pressure_advance_value: 0.02
       filament_infill_max_crossing_speed: 140
     variants:
     # XL+ HF0.4
@@ -400,12 +400,12 @@ variants:
   id: +ZQ79F3rTeu7QDOq0pZ/Nw
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
+    idle_temperature: 100
     min_print_speed: 15
     bridge_fan_speed: 25
     filament_purge_multiplier: 100%
     fan_below_layer_time: 30
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
   variants:
   # MK4 0.25
   - condition: tool.nozzle_diameter == 0.25
@@ -520,7 +520,7 @@ variants:
     # overhang_fan_speed_1: 0
     filament_purge_multiplier: 100%
     fan_below_layer_time: 30
-    filament_infill_max_speed: 200
+    filament_infill_max_speed: 0
   variants:
   # MK4S 0.25
   - condition: tool.nozzle_diameter == 0.25

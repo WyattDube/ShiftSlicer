@@ -134,9 +134,9 @@ variants:
     perimeters: 2
     raft_contact_distance: 0.15
     raft_expansion: 1.5
-    raft_first_layer_density: 80%
+    raft_first_layer_density: 90%
     raft_first_layer_expansion: 3
-    support_material_first_layer_density: 80%
+    support_material_first_layer_density: 90%
     support_material_first_layer_expansion: 3
     seam_position: aligned
     small_perimeter_speed: 150
@@ -510,6 +510,8 @@ variants:
     - condition: tool.nozzle_diameter == 0.4
 # 0.4n/0.10mm layer
       id: QvYJJUSUShyxUwZUQ/2Glg
+      values:
+        first_layer_solid_infill_speed: 100
       variants:
       - name: 0.10mm FAST DETAIL @MK3.5 0.4
         id: tVbV9PVaQkaWtPJxV47SOg
@@ -531,7 +533,7 @@ variants:
           top_solid_infill_acceleration: 1500
           default_acceleration: 1500
           infill_speed: 140
-          perimeters: 3
+          perimeters: 2
           top_infill_extrusion_width: 0.4
           overhang_speed_3: 80%
           bridge_speed: 40
@@ -682,6 +684,7 @@ variants:
         default_acceleration: 2500
         infill_anchor: 2
         infill_anchor_max: 15
+        first_layer_solid_infill_speed: 100
 # 0.5n/0.10mm layer
       variants:
       - name: 0.10mm STRUCTURAL @MK3.5 0.5
@@ -956,7 +959,7 @@ variants:
           external_perimeter_speed: 125
           small_perimeter_speed: 125
           solid_infill_speed: 110
-          infill_speed: 110
+          infill_speed: 140
           bridge_speed: 40
           gap_fill_speed: 80
           external_perimeter_acceleration: 2500
@@ -1006,7 +1009,7 @@ variants:
           perimeter_speed: 90
           external_perimeter_speed: 80
           small_perimeter_speed: 80
-          infill_speed: 100
+          infill_speed: 140
           solid_infill_speed: 90
           bridge_speed: 40
           external_perimeter_acceleration: 2000
@@ -1058,7 +1061,7 @@ variants:
           perimeter_speed: 70
           external_perimeter_speed: 70
           small_perimeter_speed: 70
-          infill_speed: 100
+          infill_speed: 120
           bridge_speed: 40
           external_perimeter_acceleration: 2000
           perimeter_acceleration: 2500

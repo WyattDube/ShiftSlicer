@@ -75,14 +75,28 @@ variants:
     overhang_fan_speed_2: 0
     overhang_fan_speed_3: 0
     fan_below_layer_time: 20
-    start_filament_gcode: '; Filament g-code'
+    start_filament_gcode: ; Filament g-code
     retract_length: 0.8
+    retract_length_toolchange: 0.8
     travel_max_lift: 0.6
     filament_multitool_ramming: 1
     filament_multitool_ramming_flow: 30
     filament_multitool_ramming_volume: 18
     filament_minimal_purge_on_wipe_tower: 10
   variants:
+  # C1 INDX 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    name: '*ASA* @COREONEINDX 0.25'
+    id: FCzaAtarTjWFSXa33g4rAw
+    values:
+      filament_max_volumetric_speed: 10
+      filament_minimal_purge_on_wipe_tower: 10
+      filament_flush_volume: 10
+      filament_multitool_ramming_volume: 10
+      filament_multitool_ramming_flow: 10
+      slowdown_below_layer_time: 7
+      pressure_advance_value: 0.06
+      filament_infill_max_crossing_speed: 140
   # C1 INDX 0.4
   - condition: tool.nozzle_diameter == 0.4
     name: '*ASA* @COREONEINDX 0.4'
@@ -101,8 +115,56 @@ variants:
         filament_max_volumetric_speed: 30
         pressure_advance_value: 0.022
         filament_infill_max_crossing_speed: 200
-        temperature: 265
-        first_layer_temperature: 265
+ # C1 INDX 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    name: '*ASA* @COREONEINDX 0.6'
+    id: oO4Ni7OfTH23FNhrP6JLkw
+    values:
+      filament_max_volumetric_speed: 15
+      slowdown_below_layer_time: 15
+      pressure_advance_value: 0.016
+      retract_restart_extra_toolchange: 0.08
+      # filament_infill_max_crossing_speed: 140
+      # filament_minimal_purge_on_wipe_tower: 15
+      # filament_flush_volume: 14
+      # filament_multitool_ramming_volume: 18
+      # filament_multitool_ramming_flow: 20
+    variants:
+    # C1 INDX HF0.6
+    - condition: tool.nozzle_high_flow
+      name: '*ASA* @COREONEINDX HF0.6'
+      id: aJwBIxOKTcKbOQDwBXYftg
+      values:
+        filament_max_volumetric_speed: 34
+        filament_minimal_purge_on_wipe_tower: 15
+        filament_flush_volume: 14
+        filament_multitool_ramming_volume: 18
+        filament_multitool_ramming_flow: 35
+  # C1 INDX 0.8
+  - condition: tool.nozzle_diameter == 0.8
+    name: '*ASA* @COREONEINDX 0.8'
+    id: JgbqLkopRJSK4GLZ2LBfmQ
+    values:
+      filament_max_volumetric_speed: 18
+      slowdown_below_layer_time: 20
+      pressure_advance_value: 0.014
+      retract_restart_extra_toolchange: 0.1
+      # filament_infill_max_crossing_speed: 140
+      # filament_minimal_purge_on_wipe_tower: 25
+      # filament_flush_volume: 18
+      # filament_multitool_ramming_volume: 18
+      # filament_multitool_ramming_flow: 25
+    variants:
+    # C1 INDX HF0.8
+    - condition: tool.nozzle_high_flow
+      name: '*ASA* @COREONEINDX HF0.8'
+      id: 18HylnOWSZ2SI5mF2iYkag
+      values:
+        filament_max_volumetric_speed: 40
+        filament_minimal_purge_on_wipe_tower: 25
+        filament_flush_volume: 18
+        filament_multitool_ramming_volume: 18
+        filament_multitool_ramming_flow: 40
 ## C1
 - condition: printer.base_model == "COREONE"
   id: SvIZGZT2Q+W3Ko65BPn3ZQ
@@ -266,7 +328,7 @@ variants:
     values:
       filament_max_volumetric_speed: 15
       slowdown_below_layer_time: 15
-      pressure_advance_value: 0.05
+      pressure_advance_value: 0.02
       filament_infill_max_crossing_speed: 140
     variants:
     # XL HF0.4
@@ -383,7 +445,7 @@ variants:
     values:
       filament_max_volumetric_speed: 15
       slowdown_below_layer_time: 10
-      pressure_advance_value: 0.05
+      pressure_advance_value: 0.02
       filament_infill_max_crossing_speed: 140
     variants:
     # XL+ HF0.4
@@ -460,7 +522,7 @@ variants:
   id: VujLuW7JSNiUmADka4xGrw
   values:
     enable_dynamic_fan_speeds: 0
-    idle_temperature: 130
+    idle_temperature: 100
     min_print_speed: 15
     bridge_fan_speed: 30
     filament_purge_multiplier: 100%
@@ -523,7 +585,7 @@ variants:
       values:
         filament_max_volumetric_speed: 27
         filament_ramming_parameters: 250 100 42.4194 42.4194| 0.05 42.4387 0.45 42.4387 0.95 42.4387 1.45 42.4387 1.95 42.4387 2.45 42.4387 2.95 42.4387 3.45 42.4387 3.95 42.4387 4.45 42.4387 4.95 42.4387
-        pressure_advance_value: 0.035
+        pressure_advance_value: 0.018
         filament_infill_max_crossing_speed: 200
         first_layer_temperature: 265
         temperature: 265

@@ -3,7 +3,7 @@ inherits:
 - '*common*'
 - '*sheets_PVB_common*'
 - '*chamber_PVB*'
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and ! printer.supports_mmu3_32bit
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI)/ and ! (printer.supports_mmu3_32bit and ! feeder.single_mode) and ! print.high_temp_printhead
 id: '*PVB*'
 features:
   $.type: PVB
@@ -364,6 +364,7 @@ variants:
     min_print_speed: 20
     filament_purge_multiplier: 81.25%
     start_filament_gcode: M142 S36 ; set heatbreak target temp
+    idle_temperature: 70
   variants:
   # MK4 0.25
   - condition: tool.nozzle_diameter == 0.25
@@ -460,7 +461,7 @@ variants:
   values:
     enable_dynamic_fan_speeds: 1
     first_layer_temperature: 230
-    idle_temperature: 150
+    idle_temperature: 70
     min_fan_speed: 70
     min_print_speed: 20
     overhang_fan_speed_0: 100
@@ -591,7 +592,7 @@ variants:
     values:
       filament_max_volumetric_speed: 8
       slowdown_below_layer_time: 10
-      pressure_advance_value: 0.12
+      pressure_advance_value: 0.18
     variants:
     # MK3.5 0.25 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -616,7 +617,7 @@ variants:
     values:
       filament_max_volumetric_speed: 8
       slowdown_below_layer_time: 12
-      pressure_advance_value: 0.035
+      pressure_advance_value: 0.055
     variants:
     # MK3.5 0.4 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -632,7 +633,7 @@ variants:
     values:
       filament_max_volumetric_speed: 10
       slowdown_below_layer_time: 15
-      pressure_advance_value: 0.025
+      pressure_advance_value: 0.042
   # MK3.5 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: '*PVB* @MK3.5 0.6'
@@ -681,7 +682,7 @@ variants:
     values:
       filament_max_volumetric_speed: 8
       slowdown_below_layer_time: 15
-      pressure_advance_value: 0.27
+      pressure_advance_value: 0.4
   # MINI 0.6
   - condition: tool.nozzle_diameter == 0.6
     name: '*PVB* @MINI 0.6'

@@ -2,6 +2,8 @@ kind: print
 id: '*common COREONE*'
 values:
   default_material: Prusament PLA
+features:
+  high_temp_printhead: false
 variants:
 - condition: printer.model=~/(COREONE|COREONEOAK)/
   id: N+crXA1SSmC9VuVxwSiJxQ
@@ -51,17 +53,18 @@ variants:
       retract_length: 0.7
       retract_lift: 0.2
       retract_speed: 45
-  # 0.4HF    
-      # variants:
-        # -condition: tool.nozzle_high_flow
-           # values:
-             # deretract_speed: 25
-             # max_layer_height: 0.30
-             # min_layer_height: 0.07
-             # retract_before_wipe: '80%'
-             # retract_length: 0.8
-             # retract_lift: 0.2
-             # retract_speed: 45
+  # 0.4HT    
+    variants:
+    - condition: tool.nozzle_high_temp
+      id: YhkTFQ3wRkeHThKiOC1XvQ
+      values:
+        retract_lift: 0.6
+        travel_ramping_lift: false
+        min_layer_height: 0.15
+    - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
+      id: A2J/u26u/zBQW8x7hbCiMw
+      values:
+        max_layer_height: 0.25
 # 0.5    
   - condition: tool.nozzle_diameter == 0.5
     id: k5NXkLUZRGWVG2Sam6xeSQ
@@ -81,11 +84,18 @@ variants:
       deretract_speed: 25
       max_layer_height: 0.40
       min_layer_height: 0.15
-      retract_before_wipe: 0%
+      retract_before_wipe: 80%
       retract_length: 0.7
       retract_lift: 0.2
       retract_speed: 45
       wipe: 1
+  # 0.6HT    
+    variants:
+    - condition: tool.nozzle_high_temp
+      id: jrfVkzm+TrqRVqJu0jig8w
+      values:
+        retract_lift: 0.6
+        travel_ramping_lift: false
 # 0.8    
   - condition: tool.nozzle_diameter == 0.8
     id: jfSK07eTQSe+PkryXhqpdg
@@ -155,8 +165,8 @@ variants:
     perimeters: 2
     raft_contact_distance: 0.15
     raft_expansion: 1.5
-    raft_first_layer_density: 80%
-    support_material_first_layer_density: 80%
+    raft_first_layer_density: 90%
+    support_material_first_layer_density: 90%
     raft_first_layer_expansion: 3
     support_material_first_layer_expansion: 3
     seam_position: aligned
@@ -214,7 +224,7 @@ variants:
   - name: '*non-MMU branch*'
     id: uw068dJ8S2aSBAshKrBROQ
     variants:
-    - condition: tool.nozzle_high_flow
+    - condition: tool.nozzle_high_flow and ! tool.nozzle_high_temp
       id: cLlVSF/SQG6ppMUR9vzKVA
 # 0.4 high-flow nozzle
       variants:
@@ -229,7 +239,7 @@ variants:
             bottom_solid_layers: 7
             top_solid_layers: 8
             support_material_contact_distance: 0.17
-            raft_contact_distance: 0.15            
+            raft_contact_distance: 0.15
             perimeter_speed: 140
             external_perimeter_speed: 140
             small_perimeter_speed: 140
@@ -243,7 +253,7 @@ variants:
             default_acceleration: 3000
             infill_speed: 140
             infill_acceleration: 6000
-            perimeters: 3
+            perimeters: 2
             top_infill_extrusion_width: 0.4
             overhang_speed_2: 30
             overhang_speed_3: 80%
@@ -274,7 +284,7 @@ variants:
             infill_acceleration: 6000
             overhang_speed_2: 45
             overhang_speed_3: 90%
-            
+
         - name: 0.15mm BALANCED @COREONE 0.4HF
           id: +SuIFQfQTqePaDhRhi4uhg
           values:
@@ -301,7 +311,7 @@ variants:
             overhang_speed_3: 60%
             over_bridge_speed: 60%
             support_material_threshold: 35
-            
+
         - name: 0.15mm SPEED @COREONE 0.4HF
           id: 8XFuin63Qt6fn6WPCfGaDw
           values:
@@ -605,6 +615,31 @@ variants:
             support_material_speed: 120
             over_bridge_speed: 40%
             overhang_speed_2: 50
+        - name: 0.20mm BALANCED @COREONE 0.5HF
+          id: bl2qGT/qIvw7SixZjEOgDw
+          values:
+            layer_height: 0.2
+            bottom_solid_layers: 4
+            top_solid_layers: 5
+            support_material_contact_distance: 0.2
+            raft_contact_distance: 0.25
+            bridge_acceleration: 1000
+            perimeter_speed: 150
+            small_perimeter_speed: 170
+            external_perimeter_speed: 200
+            infill_speed: 150
+            solid_infill_speed: 150
+            top_solid_infill_speed: 70
+            bridge_speed: 40
+            gap_fill_speed: 70
+            support_material_speed: 80
+            over_bridge_speed: 0
+            overhang_speed_2: 50
+            overhang_speed_3: 70%
+            perimeter_acceleration: 3000
+            external_perimeter_acceleration: 2500
+            infill_acceleration: 5000
+            solid_infill_acceleration: 5000
 # 0.5HF/0.25mm layer
         - name: 0.25mm STRUCTURAL @COREONE 0.5HF
           id: 0.25mm STRUCTURAL @COREONE 0.5HF
@@ -775,6 +810,7 @@ variants:
           fill_density: 20%
           first_layer_solid_infill_speed: 70
           over_bridge_speed: 0
+          wipe_tower_extra_flow: 200%
         variants:
 # 0.6HF/0.15mm layer
         - name: 0.15mm STRUCTURAL @COREONE 0.6HF
@@ -1249,6 +1285,248 @@ variants:
             perimeter_acceleration: 3000
             solid_infill_acceleration: 5000
             overhang_speed_2: 45
+## HT Hotend
+    - condition: tool.nozzle_high_temp
+  # 0.4 HT
+      id: G/Oh12D2R8etb3NPNd/DkA
+      values:
+        elefant_foot_compensation: 0.1
+        gap_fill_speed: 60
+        retract_length: 0.8
+      variants:
+      - condition: tool.nozzle_diameter == 0.4
+        id: djxXDTNuQu2kguN/znjT5A
+        values:
+          layer_height: 0.2
+          bottom_solid_min_thickness: 0.6
+          top_solid_min_thickness: 0.9
+          top_solid_layers: 6
+          bottom_solid_layers: 5
+          first_layer_acceleration: 500
+          travel_acceleration: 4000
+          travel_short_distance_acceleration: 250
+          default_acceleration: 2500
+          fill_pattern: gyroid
+          fill_density: 20%
+          infill_overlap: 25%
+          gcode_resolution: 0.01
+          support_material_bottom_contact_distance: 0.2
+          support_material_threshold: 45
+          raft_contact_distance: 0.2
+          raft_first_layer_density: 90%
+          elefant_foot_compensation: 0.1
+          brim_type: outer_only
+          # output_filename_format: {input_filename_base}_HT0.4_{layer_height}mm_{printing_filament_types}_{printer_model}_{print_time}.gcode
+        variants:
+        - name: 0.20mm High Temperature @COREONE 0.4HT
+          id: yV5/Z36pTGSaTHm4BAVS6Q
+          features:
+            high_temp_printhead: true
+          values:
+            perimeter_speed: 35
+            small_perimeter_speed: 30
+            external_perimeter_speed: 30
+            infill_speed: 70
+            solid_infill_speed: 35
+            top_solid_infill_speed: 30
+            support_material_speed: 35
+            support_material_interface_speed: 30
+            bridge_speed: 30
+            over_bridge_speed: 0
+            gap_fill_speed: 30
+            first_layer_speed: 30
+            first_layer_solid_infill_speed: 30
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2000
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 2500
+            infill_acceleration: 2500
+            bridge_acceleration: 1500
+            travel_speed: 250
+            overhang_speed_0: 15
+            overhang_speed_1: 15
+            overhang_speed_2: 25
+            overhang_speed_3: 100%
+            extrusion_width: 0.48
+            first_layer_extrusion_width: 0.5
+            perimeter_extrusion_width: 0.48
+            external_perimeter_extrusion_width: 0.48
+            infill_extrusion_width: 0.48
+            solid_infill_extrusion_width: 0.48
+            top_infill_extrusion_width: 0.42
+            support_material_extrusion_width: 0.4
+            support_material_spacing: 3
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            brim_width: 10
+            brim_separation: 0
+            raft_first_layer_density: 90%
+            bridge_flow_ratio: 0.8
+        - name: 0.20mm Regular @COREONE 0.4HT
+          id: 1AUtzq1yTMez6qi+QoIamQ
+          values:
+            perimeter_speed: 70
+            small_perimeter_speed: 70
+            external_perimeter_speed: 70
+            overhang_speed_2: 40
+            overhang_speed_3: 70%
+            infill_speed: 120
+            solid_infill_speed: 110
+            top_solid_infill_speed: 75
+            support_material_speed: 80
+            support_material_interface_speed: 50
+            first_layer_speed: 45
+            first_layer_solid_infill_speed: 70
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2500
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 4000
+            infill_acceleration: 4000
+            bridge_acceleration: 1500
+            default_acceleration: 3000
+            extrusion_width: 0.48
+            first_layer_extrusion_width: 0.5
+            perimeter_extrusion_width: 0.48
+            external_perimeter_extrusion_width: 0.48
+            infill_extrusion_width: 0.48
+            solid_infill_extrusion_width: 0.48
+            top_infill_extrusion_width: 0.42
+            support_material_extrusion_width: 0.4
+            infill_overlap: 20%
+            support_material_spacing: 3
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            brim_width: 0
+            brim_separation: 0
+            elefant_foot_compensation: 0.1
+            bridge_flow_ratio: 1
+            travel_acceleration: 7000
+      - condition: tool.nozzle_diameter == 0.6
+        id: VADpDXsURqGmtTS2ivWaGw
+        values:
+          layer_height: 0.3
+          bottom_solid_min_thickness: 0.7
+          top_solid_min_thickness: 0.7
+          top_solid_layers: 4
+          bottom_solid_layers: 4
+          first_layer_acceleration: 500
+          wipe_tower_acceleration: 0
+          travel_short_distance_acceleration: 250
+          default_acceleration: 2500
+          fill_pattern: gyroid
+          fill_density: 20%
+          infill_overlap: 25%
+          support_material_contact_distance: 0.3
+          support_material_bottom_contact_distance: 0.3
+          support_material_threshold: 45
+          raft_contact_distance: 0.25
+          raft_first_layer_density: 90%
+          gcode_resolution: 0.01
+          brim_type: outer_only
+          wipe_tower_extra_flow: 200%
+          bridge_speed: 30
+          gap_fill_speed: 70
+          infill_anchor: 2.5
+          infill_anchor_max: 20
+          over_bridge_speed: 0
+          overhang_speed_1: 20
+          support_material_interface_spacing: 0.25
+          support_tree_tip_diameter: 1.2
+          # output_filename_format: {input_filename_base}_HT0.6_{layer_height}mm_{printing_filament_types}_{printer_model}_{print_time}.gcode
+        variants:
+        - name: 0.30mm High Temperature @COREONE 0.6HT
+          id: TQOorm1SQOSUV8/98ZKUQQ
+          features:
+            high_temp_printhead: true
+          values:
+            perimeter_speed: 35
+            small_perimeter_speed: 30
+            external_perimeter_speed: 30
+            infill_speed: 70
+            solid_infill_speed: 35
+            top_solid_infill_speed: 30
+            support_material_speed: 35
+            support_material_interface_speed: 30
+            bridge_speed: 25
+            over_bridge_speed: 0
+            gap_fill_speed: 35
+            first_layer_speed: 30
+            first_layer_solid_infill_speed: 30
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2000
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 2500
+            infill_acceleration: 2500
+            bridge_acceleration: 1500
+            travel_acceleration: 4000
+            travel_speed: 250
+            overhang_speed_0: 15
+            overhang_speed_1: 15
+            overhang_speed_2: 25
+            overhang_speed_3: 90%
+            extrusion_width: 0.65
+            first_layer_extrusion_width: 0.7
+            perimeter_extrusion_width: 0.65
+            external_perimeter_extrusion_width: 0.65
+            infill_extrusion_width: 0.65
+            solid_infill_extrusion_width: 0.65
+            top_infill_extrusion_width: 0.6
+            support_material_extrusion_width: 0.6
+            # Support and Bridge
+            support_material_spacing: 3
+            support_material_interface_spacing: 0.2
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            raft_first_layer_density: 90%
+            brim_width: 10
+            brim_separation: 0
+            elefant_foot_compensation: 0.1
+            bridge_flow_ratio: 0.75
+        - name: 0.30mm Regular @COREONE 0.6HT
+          id: kQPh6CQbQsCXuJgwlH7Z0w
+          values:
+            perimeter_speed: 70
+            small_perimeter_speed: 70
+            external_perimeter_speed: 70
+            overhang_speed_2: 40
+            overhang_speed_3: 70%
+            infill_speed: 120
+            solid_infill_speed: 110
+            top_solid_infill_speed: 75
+            support_material_speed: 80
+            support_material_interface_speed: 50
+            first_layer_speed: 45
+            first_layer_solid_infill_speed: 70
+            external_perimeter_acceleration: 2000
+            perimeter_acceleration: 2500
+            top_solid_infill_acceleration: 2000
+            solid_infill_acceleration: 4000
+            infill_acceleration: 4000
+            bridge_acceleration: 1500
+            travel_short_distance_acceleration: 250
+            default_acceleration: 3000
+            extrusion_width: 0.68
+            first_layer_extrusion_width: 0.7
+            perimeter_extrusion_width: 0.68
+            external_perimeter_extrusion_width: 0.68
+            infill_extrusion_width: 0.68
+            solid_infill_extrusion_width: 0.68
+            top_infill_extrusion_width: 0.6
+            support_material_extrusion_width: 0.6
+            infill_overlap: 20%
+            support_material_bottom_contact_distance: 0.3
+            raft_contact_distance: 0.3
+            support_material_spacing: 3
+            support_material_interface_layers: 4
+            support_tree_top_rate: 20%
+            support_tree_branch_diameter_double_wall: 0
+            brim_width: 0
+            brim_separation: 0
+            raft_first_layer_density: 90%
+            bridge_flow_ratio: 1
 # 0.25 nozzle
     - condition: tool.nozzle_diameter == 0.25
       id: PNmkw8pTRpeWBfyg1OXBAw
@@ -1588,7 +1866,7 @@ variants:
           top_solid_infill_acceleration: 1500
           infill_acceleration: 6000
           infill_speed: 140
-          perimeters: 3
+          perimeters: 2
           top_infill_extrusion_width: 0.4
           overhang_speed_2: 30
           overhang_speed_3: 80%
@@ -1797,6 +2075,7 @@ variants:
         fill_density: 20%
         first_layer_solid_infill_speed: 70
         over_bridge_speed: 0
+        wipe_tower_extra_flow: 200%
       variants:
 # 0.6n/0.15mm layer
       - name: 0.15mm STRUCTURAL @COREONE 0.6
@@ -1832,7 +2111,7 @@ variants:
           external_perimeter_speed: 130
           small_perimeter_speed: 130
           solid_infill_speed: 110
-          infill_speed: 110
+          infill_speed: 140
           bridge_speed: 40
           gap_fill_speed: 80
           overhang_speed_2: 30
@@ -1856,7 +2135,7 @@ variants:
           perimeter_speed: 95
           external_perimeter_speed: 75
           small_perimeter_speed: 75
-          infill_speed: 100
+          infill_speed: 140
           solid_infill_speed: 90
           bridge_speed: 40
           external_perimeter_acceleration: 3000
@@ -1902,7 +2181,7 @@ variants:
           perimeter_speed: 70
           external_perimeter_speed: 70
           small_perimeter_speed: 70
-          infill_speed: 100
+          infill_speed: 120
           bridge_speed: 40
           external_perimeter_acceleration: 3000
           perimeter_acceleration: 6000

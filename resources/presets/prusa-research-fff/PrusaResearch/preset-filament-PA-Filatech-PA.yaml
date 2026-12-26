@@ -7,6 +7,7 @@ id: Filatech PA
 features:
   $.brand.uuid: 86078d56-d085-5d4d-9873-f639e07a19d3
   $.brand.slug: filatech
+  $.type: PA6
 values:
   filament_vendor: Filatech
   first_layer_temperature: 275
@@ -79,16 +80,19 @@ variants:
     id: UaU87uoCRtiq1Gc8zxBxfw
     values:
       filament_max_volumetric_speed: 5
+      pressure_advance_value: 0.55
   # 0.4
   - condition: tool.nozzle_diameter == 0.4
     id: gzzAq0YMRk6T2ioumxyAyw
     values:
       filament_max_volumetric_speed: 8
+      pressure_advance_value: 0.19
   # 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: mVLQarMgSeqB6r2DPKOltw
     values:
       filament_max_volumetric_speed: 10
+      pressure_advance_value: 0.1
   # 0.8
   - condition: tool.nozzle_diameter == 0.8
     id: /emwHRW2S+u2Y2Qm8QRXHw
@@ -103,6 +107,7 @@ variants:
     id: Rmjws9ZrSfu4A3uJNOYwDg
     values:
       filament_max_volumetric_speed: 5
+      pressure_advance_value: 0.09
     variants:
     # MK3.5 0.25 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -119,6 +124,7 @@ variants:
     id: WVwo5Z1YSVWIH/a8vf0uXQ
     values:
       filament_max_volumetric_speed: 8
+      pressure_advance_value: 0.02
     variants:
     # MK3.5 0.4 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -130,11 +136,13 @@ variants:
     id: wH+cd1rMSQSVZLv+hlXsEg
     values:
       filament_max_volumetric_speed: 8
+      pressure_advance_value: 0.018
   # 0.6
   - condition: tool.nozzle_diameter == 0.6
     id: Qk7jfmsPSDSrBSiVOgYnxw
     values:
       filament_max_volumetric_speed: 10
+      pressure_advance_value: 0.012
     variants:
     # MK3.5 0.6 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode
@@ -146,6 +154,7 @@ variants:
     id: xYPF0UPIT8eFHG1+/RZGSg
     values:
       filament_max_volumetric_speed: 12
+      pressure_advance_value: 0.01
 ## MK3
 - condition: printer.base_model == "MK3"
   id: rmQWnXeDTImLpirWssvAYw

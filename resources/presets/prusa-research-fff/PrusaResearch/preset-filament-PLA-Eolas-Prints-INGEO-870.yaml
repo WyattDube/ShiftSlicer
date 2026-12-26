@@ -10,6 +10,7 @@ features:
 values:
   filament_vendor: Eolas Prints
   filament_cost: 25.9
+  filament_infill_max_speed: 0
 ---
 kind: filament
 id: '*sheets_PLA_INGEO870*'

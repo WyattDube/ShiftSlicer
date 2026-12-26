@@ -243,7 +243,7 @@ variants:
   - condition: tool.nozzle_diameter == 0.4
     id: i2kySbiVTxO1GL3oLEc45A
     values:
-      pressure_advance_value: 0.0025
+      pressure_advance_value: 0.025
     variants:
     # MK3.5 0.4 MMU
     - condition: feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode

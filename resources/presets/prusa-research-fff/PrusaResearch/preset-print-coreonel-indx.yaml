@@ -1,0 +1,362 @@
+id: '*default_print_COREONEL_INDX*'
+kind: print
+variants:
+# 0.25
+- condition: any_tool(tool.nozzle_diameter == 0.25)
+  id: eatezpyGTfWLYWZ8D7CGxA
+  values:
+    default_tool_print: 0.10mm Fine
+# 0.3
+- condition: any_tool(tool.nozzle_diameter == 0.3)
+  id: IE7Sv224QZKjo5rJrOa5Ow
+  values:
+    default_tool_print: 0.15mm Detail ★
+# 0.4
+- condition: any_tool(tool.nozzle_diameter == 0.4)
+  id: Nc0ESMCPSpy1xO3Ir/uyMA
+  values:
+    default_tool_print: 0.20mm Balanced ★
+# 0.5
+- condition: any_tool(tool.nozzle_diameter == 0.5)
+  id: RFEPAuMZT86zoiPbjTK/EQ
+  values:
+    default_tool_print: 0.25mm Draft ★
+# 0.6
+- condition: any_tool(tool.nozzle_diameter == 0.6)
+  id: GWBs3xsMRDWono3NucXckQ
+  values:
+    default_tool_print: 0.30mm Coarse ★
+# 0.8
+- condition: any_tool(tool.nozzle_diameter == 0.8)
+  id: hFbtPjk3RlCEDMXOjxcF/A
+  values:
+    default_tool_print: 0.40mm Extra Coarse
+---
+id: zIXjXJy3SgOpk7GoAlp/6w
+kind: print
+inherits:
+- '*common*'
+- '*COREONEL_INDX_common_retract*'
+- '*default_print_COREONEL_INDX*'
+match_mode: all_matches
+variants:
+## C1L INDX
+- condition: printer.model == "COREONEL_INDX"
+  id: d8pdbR/RQg+eVDvMgWY9jg
+  values:
+    default_material: Prusament PLA
+    bottom_solid_layers: 4
+    bridge_acceleration: 1500
+    bridge_flow_ratio: 1
+    bridge_speed: 50
+    brim_separation: 0.1
+    default_acceleration: 4000
+    dont_support_bridges: 0
+    elefant_foot_compensation: 0.2
+    enable_dynamic_overhang_speeds: 1
+    external_perimeter_acceleration: 5000
+    external_perimeter_extrusion_width: 0.45
+    external_perimeter_speed: 170
+    extrusion_width: 0.45
+    fill_density: 15%
+    fill_pattern: grid
+    first_layer_acceleration: 500
+    first_layer_acceleration_over_raft: 0
+    first_layer_extrusion_width: 0.5
+    first_layer_speed: 45
+    first_layer_solid_infill_speed: 100
+    first_layer_speed_over_raft: 30
+    gap_fill_enabled: 1
+    gap_fill_speed: 120
+    gcode_resolution: 0.008
+    infill_acceleration: 7000
+    infill_anchor: 2
+    infill_anchor_max: 12
+    infill_every_layers: 1
+    infill_extrusion_width: 0.45
+    infill_overlap: 15%
+    infill_speed: 200
+    max_volumetric_extrusion_rate_slope_negative: 0
+    max_volumetric_extrusion_rate_slope_positive: 0
+    min_bead_width: 85%
+    min_feature_size: 25%
+    only_retract_when_crossing_perimeters: 0
+    overhang_speed_0: 15
+    overhang_speed_1: 25
+    overhang_speed_2: 50
+    overhang_speed_3: 75%
+    overhangs: 1
+    perimeter_acceleration: 6000
+    perimeter_extrusion_width: 0.45
+    perimeter_speed: 170
+    perimeters: 2
+    raft_contact_distance: 0.15
+    raft_expansion: 1.5
+    raft_first_layer_density: 90%
+    support_material_first_layer_density: 90%
+    raft_first_layer_expansion: 3
+    support_material_first_layer_expansion: 3
+    seam_position: aligned
+    small_perimeter_speed: 170
+    solid_infill_acceleration: 7000
+    solid_infill_extrusion_width: 0.45
+    solid_infill_speed: 200
+    over_bridge_speed: 50%
+    support_material: enforcers_only
+    support_material_angle: 0
+    support_material_bottom_contact_distance: 0
+    support_material_bottom_interface_layers: 0
+    support_material_buildplate_only: 0
+    support_material_closing_radius: 2
+    support_material_contact_distance: 0.2
+    support_material_enforce_layers: 0
+    support_material_extruder: 0
+    support_material_extrusion_width: 0.4
+    support_material_interface_contact_loops: 0
+    support_material_interface_extruder: 0
+    support_material_interface_layers: 3
+    support_material_interface_pattern: auto
+    support_material_interface_spacing: 0.2
+    support_material_interface_speed: 50%
+    support_material_pattern: rectilinear
+    support_material_spacing: 2
+    support_material_speed: 120
+    support_material_style: snug
+    support_material_synchronize_layers: 0
+    support_material_threshold: 40
+    support_material_with_sheath: 0
+    support_material_xy_spacing: 80%
+    support_tree_angle: 40
+    support_tree_angle_slow: 25
+    support_tree_branch_diameter: 2
+    support_tree_branch_diameter_angle: 5
+    support_tree_branch_diameter_double_wall: 8
+    support_tree_branch_distance: 1
+    support_tree_tip_diameter: 0.8
+    support_tree_top_rate: 30%
+    top_infill_extrusion_width: 0.42
+    top_solid_infill_acceleration: 2000
+    top_solid_infill_speed: 100
+    top_solid_layers: 5
+    travel_acceleration: 7000
+    travel_speed: 500
+    travel_speed_z: 8
+    thick_bridges: 0
+    top_solid_min_thickness: 0.7
+    bottom_solid_min_thickness: 0.5
+    wipe_tower_extra_spacing: 110%
+    wipe_tower_extra_flow: 250%
+    travel_short_distance_acceleration: 250
+    wipe_tower: false
+    top_one_perimeter_type: top
+  variants:
+  # C1L INDX 0.4HF
+  - condition: any_tool(tool.nozzle_high_flow and tool.nozzle_diameter == 0.4)
+    id: H0gt9rjPTveV1EmjBSFzOA
+    variants:
+    - name: 0.10mm
+      id: zVA31EaIRbCYGitFUMilWA
+      values:
+        layer_height: 0.10
+    - name: 0.15mm
+      id: XHTK8KedR6qyKRd2pZdjwQ
+      values:
+        layer_height: 0.15
+    - name: 0.20mm
+      id: UaOp1T4QQoq+qlivDf/R1w
+      values:
+        layer_height: 0.20
+    - name: 0.25mm
+      id: rs1XDwbGRd2Az9r/Q9wVhA
+      values:
+        layer_height: 0.25
+    - name: 0.30mm
+      id: +AwIDJzqQpGc2B9v3QZ5Jg
+      values:
+        layer_height: 0.30
+  # C1L INDX 0.5HF
+  - condition: any_tool(tool.nozzle_high_flow and tool.nozzle_diameter == 0.5)
+    id: jZqwYe1MRJ2U8OX//lYIDg
+    variants:
+    - name: 0.10mm
+      id: PoBEvkTvRYW2EEHVZXOCkQ
+      values:
+        layer_height: 0.10
+    - name: 0.15mm
+      id: UdGdzBSrQ9KAicPmc/Qhew
+      values:
+        layer_height: 0.15
+    - name: 0.20mm
+      id: kMrAHaGpSgC5uX3KZoayqA
+      values:
+        layer_height: 0.20
+    - name: 0.25mm
+      id: 9f86qx7rRNerCvlL8tVN/A
+      values:
+        layer_height: 0.25
+    - name: 0.30mm
+      id: wu5MvxjKRcOoP9EyjPwQDw
+      values:
+        layer_height: 0.30
+  # C1L INDX 0.6HF
+  - condition: any_tool(tool.nozzle_high_flow and tool.nozzle_diameter == 0.6)
+    id: OnJRqVHKSX6Z8udUqL1Z8w
+    variants:
+    - name: 0.15mm
+      id: 0d3VUIi3R5et/GAx5y9R6g
+      values:
+        layer_height: 0.15
+    - name: 0.20mm
+      id: rX8mf6OySfaUE99PFR+Bhg
+      values:
+        layer_height: 0.20
+    - name: 0.25mm
+      id: wjrzt2XRS7ihZJvIjRUf8g
+      values:
+        layer_height: 0.25
+    - name: 0.30mm
+      id: 9WK75rxoTaigYp37yI0ZOg
+      values:
+        layer_height: 0.30
+    - name: 0.40mm
+      id: g7Dq/ewfSk2Df6GGvXCIpQ
+      values:
+        layer_height: 0.40
+  # C1L INDX 0.8HF
+  - condition: any_tool(tool.nozzle_high_flow and tool.nozzle_diameter == 0.8)
+    id: qSoPkfvqR8yypnFjz3+jIg
+    variants:
+    - name: 0.30mm
+      id: c61qZ5AsRiWkQmFCYeGg2Q
+      values:
+        layer_height: 0.30
+    - name: 0.40mm
+      id: Q9HbiLV8THituixu65Nbhw
+      values:
+        layer_height: 0.40
+# C1L INDX non-HF
+  # C1L INDX 0.25
+  - condition: any_tool(not tool.nozzle_high_flow and tool.nozzle_diameter == 0.25)
+    id: y7H4KOysSNuDupjlbU/RpA
+    variants:
+    - name: 0.07mm
+      id: iRl/C1/3TW2riCvnNYIEzQ
+      values:
+        layer_height: 0.07
+    - name: 0.10mm
+      id: 5gZsaypJSn+jHBG7+azQpQ
+      values:
+        layer_height: 0.1
+    - name: 0.15mm
+      id: 6mvxZyEbTuS1D0o9frsh8Q
+      values:
+        layer_height: 0.15
+  # C1L INDX 0.3
+  - condition: any_tool(not tool.nozzle_high_flow and tool.nozzle_diameter == 0.3)
+    id: GGAJvbecR16tUYW466/VXA
+    variants:
+    - name: 0.10mm
+      id: Ajtv+PmHRVemYiHV38ybhw
+      values:
+        layer_height: 0.1
+    - name: 0.15mm
+      id: +8+3xHiSRGeeVecwgl3kNw
+      values:
+        layer_height: 0.15
+    - name: 0.20mm
+      id: roGYBnuCSPGqlhgWhaYfZA
+      values:
+        layer_height: 0.20
+  # C1L INDX 0.4
+  - condition: any_tool(not tool.nozzle_high_flow and tool.nozzle_diameter == 0.4)
+    id: /dv4Y7yTSw2qv8l4YrqOXQ
+    variants:
+    - name: 0.10mm
+      id: //of75HvS4uqaKKrud0eKA
+      values:
+        layer_height: 0.10
+    - name: 0.15mm
+      id: yHgfR+MqRm6A/ttPe1FytQ
+      values:
+        layer_height: 0.15
+    - name: 0.20mm
+      id: UJDAof6DQUmVIECQGeVt1g
+      values:
+        layer_height: 0.20
+  # C1L INDX 0.5
+  - condition: any_tool(not tool.nozzle_high_flow and tool.nozzle_diameter == 0.5)
+    id: uHl6KfrfRSmzEbWxH7fBnw
+    variants:
+    - name: 0.10mm
+      id: PGaizyrJRXmYD7rB4jqz2w
+      values:
+        layer_height: 0.10
+    - name: 0.15mm
+      id: TpSuax8XR3OZIE38jC5QJA
+      values:
+        layer_height: 0.15
+    - name: 0.20mm
+      id: 3xBYlDUnS2unzd3l3ZFyDw
+      values:
+        layer_height: 0.20
+    - name: 0.25mm
+      id: cInxXdfkSJOqxJDV3m+y6A
+      values:
+        layer_height: 0.25
+  # C1L INDX 0.6
+  - condition: any_tool(not tool.nozzle_high_flow and tool.nozzle_diameter == 0.6)
+    id: 3iUKzxTMSO2nkV/+UGUk9Q
+    variants:
+    - name: 0.15mm
+      id: WB90zyhBSH2Q/0IVSqeJWg
+      values:
+        layer_height: 0.15
+    - name: 0.20mm
+      id: K0LoWKyeQ1GtyBGMWGLYoQ
+      values:
+        layer_height: 0.20
+    - name: 0.25mm
+      id: C1043ymfRXCz2W4JtM7lIQ
+      values:
+        layer_height: 0.25
+    - name: 0.30mm
+      id: oQ4vs4KjQI++DBH6mc6Vow
+      values:
+        layer_height: 0.30
+  # C1L INDX 0.8
+  - condition: any_tool(not tool.nozzle_high_flow and tool.nozzle_diameter == 0.8)
+    id: +ORk6fn5R0W5SrF/FFOW4g
+    variants:
+    - name: 0.30mm
+      id: dwgjKrQtToG7Wm6lkhB0JQ
+      values:
+        layer_height: 0.32
+    - name: 0.40mm
+      id: yHpglu9HQ86hAJumKV/fVg
+      values:
+        layer_height: 0.40
+---
+id: '*COREONEL_INDX_common_retract*'
+kind: print
+variants:
+- condition: printer.model == "COREONEL_INDX"
+  id: 1k5qDxgiSeu+WxlFfJ3ulw
+  values:
+    retract_layer_change: 1
+    retract_length_toolchange: 0
+    retract_lift_above: 0
+    retract_lift_below: 329
+    retract_restart_extra: 0
+    retract_restart_extra_toolchange: 0
+    travel_ramping_lift: 1
+    travel_slope: 1
+    travel_max_lift: 1.5
+    wipe: 1
+    deretract_speed: 25
+    max_layer_height: 0.30
+    min_layer_height: 0.07
+    retract_before_wipe: 80%
+    retract_length: 0.8
+    retract_lift: 0.3
+    retract_speed: 35
+    retract_before_travel: 1.5

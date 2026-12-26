@@ -12,3 +12,43 @@ values:
   cooling: false
   filament_density: 1.19
   filament_spool_weight: 0
+  filament_infill_max_speed: 0
+variants:
+- condition: printer.base_model == "MK3.5"
+  id: 2j41KL9CgsUEgbtR8PpYKg
+  variants:
+  - condition: tool.nozzle_diameter == 0.25
+    id: Og+Pxsc7kynxMUyoqR8/vA
+    values:
+      pressure_advance_value: 0.09
+  - condition: tool.nozzle_diameter == 0.4
+    id: obzKRS01EH9yRttVvisjSg
+    values:
+      pressure_advance_value: 0.02
+  - condition: tool.nozzle_diameter == 0.5
+    id: t9opLm1PGHAbCw4rznRYXw
+    values:
+      pressure_advance_value: 0.018
+  - condition: tool.nozzle_diameter == 0.6
+    id: 0BVMylo/PpeUMD6ldCfrzQ
+    values:
+      pressure_advance_value: 0.012
+  - condition: tool.nozzle_diameter == 0.8
+    id: 8oZquhytJj93TR9UYijL+g
+    values:
+      pressure_advance_value: 0.01
+- condition: printer.base_model == "MINI"
+  id: pqMo+222SegbGwlOK7zAHw
+  variants:
+  - condition: tool.nozzle_diameter == 0.25
+    id: thrYW8QiUpf3lGU4maujPw
+    values:
+      pressure_advance_value: 0.55
+  - condition: tool.nozzle_diameter == 0.4
+    id: BGhQ/nKz6TfchMPJ7U1yEA
+    values:
+      pressure_advance_value: 0.19
+  - condition: tool.nozzle_diameter == 0.6
+    id: 8cmPc9Ju3cDzv4GeudOA0A
+    values:
+      pressure_advance_value: 0.1

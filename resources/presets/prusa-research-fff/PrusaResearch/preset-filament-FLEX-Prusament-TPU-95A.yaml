@@ -7,7 +7,7 @@ features:
   $.type: TPU
   $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
   $.brand.slug: prusament
-condition: printer.base_model=~/(COREONE|MK4|XL|COREONE_INDX)/ and tool.nozzle_diameter >= 0.4 and feeder.base_model!~/.*MMU.*/
+condition: printer.base_model=~/(COREONE|MK4|XL|COREONE_INDX)/ and tool.nozzle_diameter >= 0.4 and feeder.base_model!~/.*MMU.*/ and ! print.high_temp_printhead and (printer.base_model != "COREONE_INDX" or tool.nozzle_diameter == 0.4)
 values:
   first_layer_bed_temperature: 65
   bed_temperature: 65
@@ -52,6 +52,7 @@ variants:
     bridge_fan_speed: 70
     retract_layer_change: false
     retract_length: 1.5
+    retract_length_toolchange: 1.5
     retract_speed: 60
     deretract_speed: 20
     cooling: false

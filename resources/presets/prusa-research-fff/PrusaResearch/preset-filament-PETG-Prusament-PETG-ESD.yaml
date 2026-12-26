@@ -1,0 +1,112 @@
+kind: filament
+inherits:
+- Prusament PETG
+- '*PrusamentPETGESD_P_ADVANCE*'
+name: Prusament PETG ESD
+id: Prusament PETG ESD
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and (tool.nozzle_diameter == 0.4 or tool.nozzle_diameter == 0.6 or tool.nozzle_diameter == 0.8) and ! tool.nozzle_high_flow and feeder.base_model!~/.*MMU.*/ and ! print.high_temp_printhead
+features:
+  $.tags: [abrasive]
+  $.properties.min_nozzle_diameter: 0.4
+  $.brand.uuid: ae5ff34e-298e-50c9-8f77-92a97fb30b09
+  $.brand.slug: prusament
+values:
+  filament_vendor: Prusa Polymers
+  filament_cost: 56.99
+  filament_density: 1.27
+  filament_colour: '#BBBBBB'
+  filament_abrasive: true
+  extrusion_multiplier: 1.03
+  first_layer_temperature: 265
+  temperature: 270
+  start_filament_gcode: M142 S36 ; set heatbreak target temp
+variants:
+## MK4, MK3.9
+- condition: printer.model=~/(MK4|MK3.9)/
+  id: RN/MiXLKSHGWo+K59773qw
+  values:
+    min_fan_speed: 20
+    max_fan_speed: 20
+  variants:
+  # MK4 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: +hXfy5OfQg2SJin8SUZFwg
+    values:
+      filament_max_volumetric_speed: 9
+      filament_infill_max_crossing_speed: 100
+## MK4S, MK3.9S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: 3LNIilrjRX2txbZwAjdBTg
+  variants:
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: JLucg5ydQT646OOeGQLzDA
+    values:
+      min_fan_speed: 10
+      max_fan_speed: 10
+      filament_max_volumetric_speed: 9
+      filament_infill_max_crossing_speed: 100
+## XL
+- condition: printer.model == "XL"
+  id: jF3UL7TrT8yIkvsseHGYaA
+  values:
+    min_fan_speed: 20
+    max_fan_speed: 20
+  variants:
+  # XL 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: f4CP2IbrQsuBrxd3eTti9g
+    values:
+      filament_max_volumetric_speed: 9
+      filament_infill_max_crossing_speed: 100
+## XL+
+- condition: printer.model == "XLP"
+  id: YgEKGbD3S3i2mPtEhWIc9A
+  variants:
+  # XL+ 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: IYdgH245RduS25DWk5fRFA
+    values:
+      min_fan_speed: 10
+      max_fan_speed: 10
+      filament_max_volumetric_speed: 9
+      filament_infill_max_crossing_speed: 100
+## C1, C1L
+- condition: printer.base_model == "COREONE"
+  id: WS69zJSsRMalkYdymetqig
+  values:
+    bed_temperature: 90
+    chamber_temperature: 45
+  variants:
+  # C1 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: HrGcmp6TQP2KqM2i4xEvjg
+    values:
+      min_fan_speed: 10
+      max_fan_speed: 10
+      filament_max_volumetric_speed: 9
+      filament_infill_max_crossing_speed: 100
+---
+kind: filament
+# Pressure advance values
+id: '*PrusamentPETGESD_P_ADVANCE*'
+## C1, MK4, XL family
+variants:
+- condition: printer.base_model=~/(COREONE|MK4|XL)/
+  id: ucWhZjHOTTOdOIo5eAqfuQ
+  variants:
+  # 0.4
+  - condition: tool.nozzle_diameter == 0.4
+    id: fVDUUnliQemeAaamkjXDEg
+    values:
+      pressure_advance_value: 0.04
+  # 0.6
+  - condition: tool.nozzle_diameter == 0.6
+    id: Exw4ySsUTMSHtJGlLGb9VA
+    values:
+      pressure_advance_value: 0.026
+  # 0.8
+  - condition: tool.nozzle_diameter == 0.8
+    id: IImaXhD+TTyuMhDDElIN5Q
+    values:
+      pressure_advance_value: 0.015

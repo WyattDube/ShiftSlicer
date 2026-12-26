@@ -2,7 +2,7 @@ kind: filament
 inherits:
 - '*PC*'
 name: Generic PC
-condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI|COREONE_INDX)/
+condition: printer.base_model=~/(COREONE|MK4|MK3.5|MK2|XL|MK3|MK2.5|MINI|COREONE_INDX)/ and ! print.high_temp_printhead and (printer.base_model != "COREONE_INDX" or tool.nozzle_diameter == 0.4)
 id: Generic PC
 features:
   generic: true

@@ -17,6 +17,7 @@ values:
   filament_density: 1.2
   first_layer_temperature: 270
   temperature: 270
+  filament_infill_max_speed: 0
 variants:
 - condition: printer.model=~/(COREONE|COREONEL|COREONEOAK|MK4S|MK3.9S|XLP)/
   id: qbDr1gM1TJ6BxZzg6zwKPQ
@@ -44,3 +45,41 @@ variants:
       id: v2wC4DEWRtuBWZ6f+daZHw
       values:
         filament_max_volumetric_speed: 18
+- condition: printer.base_model == "MK3.5"
+  id: 6fwIbIFp6mfD1kZN+wnXDA
+  variants:
+  - condition: tool.nozzle_diameter == 0.25
+    id: 2wSgs8CeodQycollLp22Lg
+    values:
+      pressure_advance_value: 0.09
+  - condition: tool.nozzle_diameter == 0.4
+    id: Mj3iVhbkNAQdTe1JoUPfpQ
+    values:
+      pressure_advance_value: 0.02
+  - condition: tool.nozzle_diameter == 0.5
+    id: O1SnNYBwEHYLVEQgAqAuLg
+    values:
+      pressure_advance_value: 0.018
+  - condition: tool.nozzle_diameter == 0.6
+    id: 6fe+ZcyXTzEQYsI1GKeM3A
+    values:
+      pressure_advance_value: 0.012
+  - condition: tool.nozzle_diameter == 0.8
+    id: GBvLSUrneBjgwm40o3AUQw
+    values:
+      pressure_advance_value: 0.01
+- condition: printer.base_model == "MINI"
+  id: jh6QUPFm/lYKZuyYhbmAKQ
+  variants:
+  - condition: tool.nozzle_diameter == 0.25
+    id: k2nfo/fubhSqmKpCTp/EGw
+    values:
+      pressure_advance_value: 0.55
+  - condition: tool.nozzle_diameter == 0.4
+    id: 4Ww5dDBco5kYWJyE4EqMzA
+    values:
+      pressure_advance_value: 0.19
+  - condition: tool.nozzle_diameter == 0.6
+    id: MWLa3ho8EMPd95nGKvqj8Q
+    values:
+      pressure_advance_value: 0.1

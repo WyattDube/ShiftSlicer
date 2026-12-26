@@ -1,0 +1,195 @@
+kind: filament
+inherits:
+- '*PET*'
+name: Würth PETG
+id: Würth PETG
+condition: printer.base_model=~/(COREONE|MK4|XL)/ and tool.nozzle_diameter == 0.4 and ! print.high_temp_printhead
+values:
+  extrusion_multiplier: 1
+  filament_cost: 0
+  filament_density: 1.29
+  filament_max_volumetric_speed: 10
+  filament_spool_weight: 260
+  filament_vendor: Würth
+  first_layer_temperature: 250
+  temperature: 250
+variants:
+## CORE One
+- condition: printer.base_model == "COREONE"
+  id: Em4PqD/hCzF/VV7Acsp3vQ
+  values:
+    bed_temperature: 85
+    first_layer_bed_temperature: 85
+  variants:
+  # CORE One 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: Fi0trpnmnSWqtzEu9z0y/Q
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.17
+  # CORE One 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: ueqkrV+N15+OCYrmomcaoA
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.095
+  # CORE One HF0.4
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: 9cSY+hIDpWLciB43cGwxag
+    values:
+      filament_max_volumetric_speed: 20
+      pressure_advance_value: 0.048
+  # CORE One 0.4
+  - condition: tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow
+    id: nHdEm1sqIHFNqAoE0uPSSw
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.048
+  # CORE One 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: I1ROgZ8r1AYx9wnrpDC6gw
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.042
+## XL
+- condition: printer.model == "XL"
+  id: WG1PWmFfUCtmDIb5+FgJ9g
+  variants:
+  # XL 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: xR+8O6jojEzwOwtmf8+VJg
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.17
+  # XL 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: b6aSBTQSUyXgCLukKvw6AA
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.095
+  # XL HF0.4
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: sX6HM4E1jgrwqIGZwlXSjg
+    values:
+      filament_max_volumetric_speed: 20
+      pressure_advance_value: 0.048
+  # XL 0.4
+  - condition: tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow
+    id: 2Gyg4HMdFauN3BFRYYGU8w
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.048
+  # XL 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: nWceIh14ZnpRri3eNDOehQ
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.042
+## XL+
+- condition: printer.model == "XLP"
+  id: BHQhQlGngXg+J0R7A58/ow
+  variants:
+  # XL+ 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: hAOAhfzr0x7Z7eEWhtpVhA
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.17
+  # XL+ 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: 5qBeoJ5H5d9BDcMX+qHwPg
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.095
+  # XL+ HF0.4
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: S5AaMeMCzQn33imNvmpWrw
+    values:
+      filament_max_volumetric_speed: 20
+      pressure_advance_value: 0.048
+  # XL+ 0.4
+  - condition: tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow
+    id: ZfrQ91rh1OLIzXNlD/pS+w
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.048
+  # XL+ 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: uZRYW1TmeeqjTgs1HrWIKw
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.042
+## MK4
+- condition: printer.model=~/(MK4|MK3.9)/
+  id: OEU1U2U6m2Mo/82A7Tq5xQ
+  values:
+    bed_temperature: 90
+    first_layer_bed_temperature: 85
+  variants:
+  # MK4 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: ggur9UJ3fDsEy6DkTSh+bw
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.17
+  # MK4 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: ySa5DHz9CGsnk/aae1/74A
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.095
+  # MK4 HF0.4
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: 181uiSIglB6jORV7HKvkDA
+    values:
+      filament_max_volumetric_speed: 20
+      pressure_advance_value: 0.048
+  # MK4 0.4
+  - condition: tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow
+    id: 76KPWmqO97RMsjYJScJtsA
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.048
+  # MK4 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: wkR66HXEfS3GVUrnUmr/cQ
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.042
+## MK4S
+- condition: printer.model=~/(MK4S|MK3.9S)/
+  id: M9/ewGnjRVekAAylwk7TdA
+  values:
+    bed_temperature: 90
+    first_layer_bed_temperature: 85
+  variants:
+  # MK4S 0.25
+  - condition: tool.nozzle_diameter == 0.25
+    id: Se30nyGR5qLpJSgxkBWOtA
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.17
+  # MK4S 0.3
+  - condition: tool.nozzle_diameter == 0.3
+    id: 0PsnogUl1Y0wM4BIcsnTBQ
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.095
+  # MK4S HF0.4
+  - condition: tool.nozzle_diameter == 0.4 and tool.nozzle_high_flow
+    id: fFG3F9bziTumchhiB5zZkA
+    values:
+      filament_max_volumetric_speed: 20
+      pressure_advance_value: 0.048
+  # MK4S 0.4
+  - condition: tool.nozzle_diameter == 0.4 and ! tool.nozzle_high_flow
+    id: XYGtXEV/SYRwv3lJEaioZA
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.048
+  # MK4S 0.5
+  - condition: tool.nozzle_diameter == 0.5
+    id: hQn9vwxflcEh0L2S99PPvQ
+    values:
+      filament_infill_max_crossing_speed: 105
+      pressure_advance_value: 0.042

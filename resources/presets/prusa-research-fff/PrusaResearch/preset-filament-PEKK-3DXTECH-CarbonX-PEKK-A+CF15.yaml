@@ -1,0 +1,25 @@
+kind: filament
+inherits:
+- '*PEKK*'
+features:
+  $.type: PEKK
+  $.tags: [abrasive]
+  $.properties.min_nozzle_diameter: 0.4
+condition: printer.base_model=="COREONE" and tool.nozzle_high_temp and print.high_temp_printhead
+id: 3DXTECH CarbonX PEKK-A+CF15
+values:
+  filament_abrasive: true
+  filament_vendor: 3DXTECH
+variants:
+## C1 / C1L
+- condition: printer.base_model == "COREONE"
+  id: r8cCNPGpRwWKj26LcbOCGQ
+  variants:
+  # C1 0.4HT
+  - condition: tool.nozzle_diameter == 0.4
+    name: 3DXTECH CarbonX PEKK-A+CF15 @COREONE 0.4HT
+    id: 7qXiqTRkQEyI6gjuV1KkJQ
+  # C1 0.6HT
+  - condition: tool.nozzle_diameter == 0.6
+    name: 3DXTECH CarbonX PEKK-A+CF15 @COREONE 0.6HT
+    id: IfsWb8sZQbydNlCpdv9ZFQ

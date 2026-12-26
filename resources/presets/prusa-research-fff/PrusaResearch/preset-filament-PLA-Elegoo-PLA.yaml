@@ -194,8 +194,8 @@ variants:
     # MK4S HF0.4
     - condition: tool.nozzle_high_flow
       id: 21C5kV+TTuWNmp7rwx4Oqw
-      slowdown_below_layer_time: 4
-
+      values:
+        slowdown_below_layer_time: 4
   # MK4S 0.5
   - condition: tool.nozzle_diameter == 0.5
     id: SrTHbhfqTgChWW3bK/bp5A

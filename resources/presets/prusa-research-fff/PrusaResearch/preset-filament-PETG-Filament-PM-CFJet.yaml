@@ -13,3 +13,12 @@ values:
   filament_spool_weight: 0
   first_layer_temperature: 245
   temperature: 255
+  filament_infill_max_speed: 0
+variants:
+- condition: printer.base_model == "COREONE"
+  id: pUCWPvbDkyj/IvcouUcaMw
+  variants:
+  - condition: tool.nozzle_diameter == 0.8
+    id: O3ijNcNJb4ayf5mI0/5zEQ
+    values:
+      idle_temperature: 70

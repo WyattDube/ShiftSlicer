@@ -1,7 +1,7 @@
 kind: vendor
 id: PrusaResearch
 name: Prusa Research FFF
-version: 1.0.26
+version: 1.0.31
 features:
   printer:
     supports_high_flow_nozzle:
@@ -9,6 +9,9 @@ features:
       user_editable: false
     supports_non_high_flow_nozzle:
       default: true
+      user_editable: false
+    supports_high_temp_nozzle:
+      default: false
       user_editable: false
     input_shaper:
       default: false
@@ -62,6 +65,9 @@ features:
     nozzle_high_flow:
       default: false
       user_editable: false
+    nozzle_high_temp:
+      default: false
+      user_editable: false
     nozzle_diameter:
       default: 0.4
       user_editable: false
@@ -76,12 +82,17 @@ features:
     material:
       generic:
         default: false
+    print:
+      high_temp_printhead:
+        default: false
 printer_families:
   - label: "Core ONE INDX"
     base_model: COREONE_INDX
     printer_configs_order:
-      - c1indx-4t
+      - c1lindx-8t
+      - c1lindx-4t
       - c1indx-8t
+      - c1indx-4t
   - label: "Core ONE"
     base_model: COREONE
     printer_configs_order:
@@ -211,6 +222,8 @@ features:
     default: true
   supports_mmu3_32bit:
     default: true
+  supports_high_temp_nozzle:
+    default: true
 visual:
   bed_model: coreonel_bed.stl
   bed_texture: coreonel.svg
@@ -232,6 +245,8 @@ features:
   supports_mmu_06_nozzle:
     default: true
   supports_mmu3_32bit:
+    default: true
+  supports_high_temp_nozzle:
     default: true
 visual:
   bed_model: coreone_bed.stl
@@ -284,28 +299,36 @@ visual:
   bed_texture: coreoneindx.svg
   thumbnail: COREONEINDX_thumbnail.svg
 ---
-# kind: printer
-# technology: FFF
-# name: CORE One L INDX
-# id: COREONEL_INDX
-# model:
-  # base_model: COREONE_INDX
-  # model: COREONEL_INDX
-# tool_count: 4
-# features:
-  # input_shaper:
-    # default: true
-  # supports_03_nozzle:
-    # default: false
-  # supports_05_nozzle:
-    # default: false
-  # multi_extruder:
-    # default: true
-# visual:
-  # bed_model: coreonelindx_bed.stl
-  # bed_texture: coreonelindx.svg
-  # thumbnail: COREONELINDX_thumbnail.svg
-# ---
+kind: printer
+technology: FFF
+name: Prusa CORE One L INDX
+id: COREONEL_INDX
+model:
+  base_model: COREONE_INDX
+  model: COREONEL_INDX
+tool_count: 4
+features:
+  input_shaper:
+    default: true
+  supports_non_high_flow_nozzle:
+    default: true
+  supports_025_nozzle:
+    default: true
+  supports_03_nozzle:
+    default: false
+  supports_05_nozzle:
+    default: false
+  supports_06_nozzle:
+    default: true
+  supports_08_nozzle:
+    default: true
+  multi_extruder:
+    default: true
+visual:
+  bed_model: coreonelindx_bed.stl
+  bed_texture: coreonelindx.svg
+  thumbnail: COREONELINDX_thumbnail.svg
+---
 kind: printer
 technology: FFF
 name: Prusa MK4
@@ -620,7 +643,7 @@ kind: tool
 technology: FFF
 id: '0.4'
 name: '0.4'
-condition: printer.supports_non_high_flow_nozzle and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and printer.supports_04_nozzle or (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode and printer.supports_mmu_04_nozzle) and printer.base_model!="COREONE_INDX"
+condition: (printer.supports_non_high_flow_nozzle and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and printer.supports_04_nozzle or (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode and printer.supports_mmu_04_nozzle)) and printer.model!="COREONEL_INDX"
 features:
   nozzle_diameter:
     default: 0.4
@@ -656,7 +679,7 @@ kind: tool
 technology: FFF
 id: '0.6'
 name: '0.6'
-condition: printer.supports_non_high_flow_nozzle and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and printer.supports_06_nozzle or (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode and printer.supports_mmu_06_nozzle)
+condition: (printer.supports_non_high_flow_nozzle and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and printer.supports_06_nozzle or (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode and printer.supports_mmu_06_nozzle)) and printer.model!="COREONEL_INDX"
 features:
   nozzle_diameter:
     default: 0.6
@@ -665,7 +688,7 @@ kind: tool
 technology: FFF
 id: '0.8'
 name: '0.8'
-condition: printer.supports_non_high_flow_nozzle and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and printer.supports_08_nozzle or (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode and printer.supports_mmu_08_nozzle)
+condition: (printer.supports_non_high_flow_nozzle and (feeder.base_model!~/.*MMU.*/ or feeder.single_mode) and printer.supports_08_nozzle or (feeder.base_model=~/.*MMU.*/ and ! feeder.single_mode and printer.supports_mmu_08_nozzle)) and printer.model!="COREONEL_INDX"
 features:
   nozzle_diameter:
     default: 0.8
@@ -714,11 +737,33 @@ features:
   nozzle_diameter:
     default: 0.8
 ---
+kind: tool
+technology: FFF
+id: '0.4HT'
+name: '0.4 HT'
+condition: printer.supports_high_temp_nozzle and printer.supports_non_high_flow_nozzle and feeder.base_model!~/.*MMU.*/ and printer.supports_04_nozzle
+features:
+  nozzle_diameter:
+    default: 0.4
+  nozzle_high_temp:
+    default: true
+---
+kind: tool
+technology: FFF
+id: '0.6HT'
+name: '0.6 HT'
+condition: printer.supports_high_temp_nozzle and printer.supports_non_high_flow_nozzle and feeder.base_model!~/.*MMU.*/ and printer.supports_06_nozzle
+features:
+  nozzle_diameter:
+    default: 0.6
+  nozzle_high_temp:
+    default: true
+---
 kind: feeder
 technology: FFF
 id: mmu3
 name: MMU3
-condition: printer.base_model=~/(COREONE|MK4|MK3S|MK3.5)/
+condition: printer.base_model=~/(COREONE|MK4|MK3|MK3.5)/
 feeder_type: mmu
 model:
   base_model: MMU3
@@ -966,7 +1011,7 @@ sheet: satin
 ---
 kind: printer_config
 id: c1mmu3
-name: Prusa CORE One & One+
+name: Prusa CORE One & One+ MMU3
 printer: COREONE
 legacy_printer_model: [COREONEMMU3]
 tools:
@@ -1000,35 +1045,31 @@ sheet: satin
 # visual:
 #   thumbnail: C1INDX_8T_thumbnail.svg
 ---
-# kind: printer_config
-# id: c1lindx-4t
-# name: Prusa CORE One L INDX 4T
-# printer: COREONEL_INDX
-# legacy_printer_model: [COREONEL_INDX4T]
-# tool_count: 4
-# tools:
-# - tool: '0.4HF'
-# sheet: satin
-# visual:
-  # thumbnail: C1LINDX_4T_thumbnail.svg
-# ---
-# kind: printer_config
-# id: c1indx-8t
-# name: Prusa CORE One L INDX 8T
-# printer: COREONE_INDX
-# legacy_printer_model: [COREONEL_INDX8T]
-# tool_count: 8
-# tools:
-# - tool: '0.4HF'
-# sheet: satin
-# visual:
-  # thumbnail: C1LINDX_8T_thumbnail.svg
-# ---
+kind: printer_config
+id: c1lindx-4t
+name: Prusa CORE One L INDX 4T
+printer: COREONEL_INDX
+legacy_printer_model: [COREONEL_INDX4T]
+tool_count: 4
+tools:
+- tool: '0.4HF'
+sheet: satin
+---
+kind: printer_config
+id: c1lindx-8t
+name: Prusa CORE One L INDX 8T
+printer: COREONEL_INDX
+legacy_printer_model: [COREONEL_INDX8T]
+tool_count: 8
+tools:
+- tool: '0.4HF'
+sheet: satin
+---
 kind: printer_config
 id: mk4
 name: Prusa MK4
 printer: MK4
-legacy_printer_model: [MK4, MK4IS]
+legacy_printer_model: [MK4IS, MK4]
 tools:
 - tool: '0.4'
 sheet: satin
@@ -1175,7 +1216,7 @@ kind: printer_config
 id: mini
 name: Prusa MINI & MINI+
 printer: MINI
-legacy_printer_model: [MINI, MINIIS]
+legacy_printer_model: [MINIIS, MINI]
 tools:
 - tool: '0.4'
 sheet: pei_smooth
